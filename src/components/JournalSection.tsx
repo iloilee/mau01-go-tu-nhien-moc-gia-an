@@ -1,0 +1,86 @@
+import { JOURNAL_ARTICLES } from '../data/catalog';
+import type { JournalArticle } from '../types/store';
+import { SafeImage } from './SafeImage';
+
+interface JournalSectionProps {
+  onReadArticle: (article: JournalArticle) => void;
+}
+
+export function JournalSection({ onReadArticle }: JournalSectionProps) {
+  return (
+    <section
+      id="cam-nang"
+      aria-labelledby="journal-heading"
+      className="scroll-mt-20 py-16 lg:py-20"
+    >
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
+          <div>
+            <h2
+              id="journal-heading"
+              className="font-serif text-3xl sm:text-4xl font-bold text-[#14201A] tracking-tight"
+            >
+              Cẩm Nang Nội Thất &amp; Không Gian Sống
+            </h2>
+            <p className="text-[15px] text-[#565D58] mt-2 max-w-2xl">
+              Kinh nghiệm phân biệt gỗ Óc Chó loại 1, bố trí chuẩn thước Lỗ Ban
+              và bảo dưỡng bề mặt dầu thực vật từ nghệ nhân Mộc Gia An.
+            </p>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          {JOURNAL_ARTICLES.map((article) => (
+            <article
+              key={article.id}
+              className="group bg-white rounded-2xl border border-[#143326]/10 overflow-hidden flex flex-col transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md"
+            >
+              <button
+                type="button"
+                onClick={() => onReadArticle(article)}
+                aria-label={`Đọc bài viết: ${article.title}`}
+                className="aspect-[16/10] w-full overflow-hidden bg-[#EFECE3] block cursor-pointer"
+              >
+                <SafeImage
+                  src={article.image}
+                  alt={article.title}
+                  className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+                />
+              </button>
+
+              <div className="p-6 flex-1 flex flex-col">
+                <div className="flex items-center gap-2 text-xs text-[#8A6123] font-semibold mb-2">
+                  <span>{article.category}</span>
+                  <span aria-hidden="true" className="text-[#99A09B]">·</span>
+                  <span className="font-normal text-[#616964]">{article.readTime}</span>
+                </div>
+
+                <h3 className="font-serif text-xl font-bold text-[#14201A] leading-snug mb-2.5">
+                  <button
+                    type="button"
+                    onClick={() => onReadArticle(article)}
+                    className="text-left hover:text-[#8A6123] transition-colors cursor-pointer"
+                  >
+                    {article.title}
+                  </button>
+                </h3>
+
+                <p className="text-sm text-[#565D58] leading-relaxed mb-5 line-clamp-3 flex-1">
+                  {article.excerpt}
+                </p>
+
+                <button
+                  type="button"
+                  onClick={() => onReadArticle(article)}
+                  className="text-sm font-semibold text-[#143326] hover:text-[#8A6123] self-start cursor-pointer"
+                >
+                  Đọc chi tiết →
+                </button>
+              </div>
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}

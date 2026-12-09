@@ -1,0 +1,53 @@
+@import "tailwindcss";
+
+@theme {
+  --font-serif: "Playfair Display", Georgia, "Times New Roman", serif;
+  --font-sans: "Be Vietnam Pro", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --color-ivory: #FAF9F6;
+  --color-cream: #F3EFE6;
+  --color-emerald-deep: #143326;
+  --color-emerald-night: #0E2219;
+  --color-gold-antique: #B88A44;
+  --color-gold-text: #8A6123;
+  --color-ink: #1A1E1B;
+  --color-ink-muted: #565D58;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    font-family: var(--font-sans);
+  }
+
+  h1, h2, h3, .font-display {
+    font-family: var(--font-serif);
+    text-wrap: balance;
+  }
+
+  button:focus-visible,
+  a:focus-visible,
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible {
+    outline: 2px solid #B88A44;
+    outline-offset: 2px;
+  }
+}
+
+.linen-grid-bg {
+  background-color: #F4EFE6;
+  background-image:
+    linear-gradient(to right, rgba(20, 51, 38, 0.04) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(20, 51, 38, 0.04) 1px, transparent 1px);
+  background-size: 32px 32px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

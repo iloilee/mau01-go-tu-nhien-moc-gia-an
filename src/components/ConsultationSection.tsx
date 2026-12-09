@@ -1,0 +1,350 @@
+import { useState, type FormEvent } from 'react';
+import { CheckCircle2, Upload } from 'lucide-react';
+import type { ConsultationSubmission } from '../types/store';
+import { validateConsultationForm } from '../utils/storeLogic';
+
+interface ConsultationSectionProps {
+  submissions: ConsultationSubmission[];
+  onSubmitSuccess: (submission: ConsultationSubmission) => void;
+}
+
+const STEPS = [
+  {
+    num: '1',
+    title: 'Chụp ảnh hoặc gửi mặt bằng phòng cần bố trí',
+    desc: 'Chụp rõ chiều rộng tường, cửa sổ hoặc bản vẽ mặt bằng căn hộ/nhà phố để kiến trúc sư nắm ánh sáng.',
+  },
+  {
+    num: '2',
+    title: 'Chọn dòng gỗ & để lại năm sinh nếu cần tư vấn Lỗ Ban',
+    desc: 'Đội ngũ xưởng Mộc Gia An đề xuất 2–3 phương án kích thước cung đỏ và màu gỗ hài hòa sàn, tường.',
+  },
+  {
+    num: '3',
+    title: 'Nhận ảnh phối cảnh 3D & dự toán chi tiết sau 15 phút',
+    desc: 'Ưng ý thực sự mới hẹn đo thực tế hoặc đặt đóng tại xưởng — minh bạch từng hạng mục không phát sinh.',
+  },
+];
+
+export function ConsultationSection({
+  submissions,
+  onSubmitSuccess,
+}: ConsultationSectionProps) {
+  const [fullName, setFullName] = useState('');
+  const [phone, setPhone] = useState('');
+  const [spaceType, setSpaceType] = useState('Phòng khách (Sofa & Bàn trà)');
+  const [woodPreference, setWoodPreference] = useState(
+    'Nhờ KTS đề xuất dòng gỗ'
+  );
+  const [note, setNote] = useState('');
+  const [fileName, setFileName] = useState('');
+  const [errors, setErrors] = useState<Record<string, string>>({});
+  const [latestSubmitted, setLatestSubmitted] =
+    useState<ConsultationSubmission | null>(null);
+
+  const handleSubmit = (e: FormEvent) => {
+    e.preventDefault();
+    const formValues = {
+      fullName,
+      phone,
+      spaceType,
+      woodPreference,
+      note,
+      fileName: fileName || undefined,
+    };
+
+    const validationErrors = validateConsultationForm(formValues);
+    setErrors(validationErrors);
+    if (Object.keys(validationErrors).length > 0) {
+      return;
+    }
+
+    const newSubmission: ConsultationSubmission = {
+      ...formValues,
+      id: `TV-${Math.floor(1000 + Math.random() * 9000)}`,
+      submittedAt: new Date().toLocaleTimeString('vi-VN', {
+        hour: '2-digit',
+        minute: '2-digit',
+      }),
+    };
+
+    setLatestSubmitted(newSubmission);
+    onSubmitSuccess(newSubmission);
+    setFullName('');
+    setPhone('');
+    setNote('');
+    setFileName('');
+  };
+
+  return (
+    <section
+      id="tu-van-3d"
+      aria-labelledby="consultation-heading"
+      className="scroll-mt-20 py-16 lg:py-20 bg-gradient-to-br from-[#0F241B] via-[#132E22] to-[#0B1B14] text-white"
+    >
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
+          {/* Left column: Headline + 3 numbered steps */}
+          <div className="lg:col-span-6">
+            <p className="text-xs font-semibold tracking-[0.14em] uppercase text-[#E3C184] mb-4">
+              Đặc quyền miễn phí tại Mộc Gia An
+            </p>
+
+            <h2
+              id="consultation-heading"
+              className="font-serif text-3xl sm:text-[40px] leading-[1.18] font-bold text-white mb-4"
+            >
+              Bạn phân vân mẫu gỗ nào{' '}
+              <em className="italic font-semibold text-[#D9AD62]">
+                hợp nhất với phòng nhà mình?
+              </em>
+            </h2>
+
+            <p className="text-[15px] leading-relaxed text-white/80 mb-8 max-w-xl">
+              Chỉ cần gửi ảnh phòng khách, phòng ăn hoặc bản vẽ mặt bằng qua biểu
+              mẫu bên cạnh, kiến trúc sư Mộc Gia An sẽ dựng 2–3 phương án phối
+              cảnh 3D chuẩn tỷ lệ Lỗ Ban hoàn toàn miễn phí.
+            </p>
+
+            <ol className="space-y-4">
+              {STEPS.map((step) => (
+                <li
+                  key={step.num}
+                  className="flex items-start gap-4 rounded-2xl bg-white/[0.04] border border-white/12 p-4 sm:p-5"
+                >
+                  <span className="w-8 h-8 rounded-full bg-[#B88A44] text-[#0D1C15] text-sm font-bold flex items-center justify-center shrink-0 mt-0.5 tabular-nums">
+                    {step.num}
+                  </span>
+                  <div>
+                    <h3 className="font-sans text-[15px] font-semibold text-white mb-1">
+                      {step.title}
+                    </h3>
+                    <p className="text-xs sm:text-[13.5px] text-white/75 leading-relaxed">
+                      {step.desc}
+                    </p>
+                  </div>
+                </li>
+              ))}
+            </ol>
+
+            {submissions.length > 0 && (
+              <div className="mt-6 rounded-xl border border-[#B88A44]/40 bg-[#B88A44]/10 px-4 py-3 text-xs text-[#F2DCAD]">
+                Đã ghi nhận <strong>{submissions.length}</strong> yêu cầu phối
+                cảnh 3D trong phiên này (Mã gần nhất:{' '}
+                <strong className="tabular-nums">{submissions[0].id}</strong>).
+              </div>
+            )}
+          </div>
+
+          {/* Right column: Elevated white form card */}
+          <div className="lg:col-span-6">
+            <div className="bg-white text-[#1A1E1B] rounded-[24px] p-6 sm:p-8 shadow-xl border border-white/20">
+              <h3 className="font-serif text-2xl sm:text-[26px] font-bold text-[#14201A] mb-1.5">
+                Gửi Ảnh Phòng — Nhận Phối Cảnh 3D Miễn Phí
+              </h3>
+              <p className="text-sm text-[#565D58] mb-6">
+                Hỗ trợ gửi ảnh chụp điện thoại hoặc kích thước tường ước lượng.
+              </p>
+
+              {latestSubmitted ? (
+                <div
+                  role="status"
+                  aria-live="polite"
+                  className="rounded-2xl bg-[#F2F7F4] border border-[#143326]/20 p-6 text-center space-y-3"
+                >
+                  <CheckCircle2
+                    className="w-10 h-10 text-[#143326] mx-auto"
+                    aria-hidden="true"
+                  />
+                  <h4 className="font-serif text-xl font-bold text-[#143326]">
+                    Đã nhận yêu cầu phối cảnh #{latestSubmitted.id}
+                  </h4>
+                  <p className="text-sm text-[#3F4842] leading-relaxed">
+                    Cảm ơn <strong>{latestSubmitted.fullName}</strong>. Kiến trúc
+                    sư Mộc Gia An sẽ gửi bản phối cảnh 3D cho không gian{' '}
+                    <strong>{latestSubmitted.spaceType}</strong> qua Zalo{' '}
+                    <strong className="tabular-nums">{latestSubmitted.phone}</strong>{' '}
+                    trong vòng 15 phút.
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => setLatestSubmitted(null)}
+                    className="mt-2 inline-flex items-center justify-center px-5 py-2.5 rounded-full bg-[#143326] text-white text-sm font-medium hover:bg-[#1D4735] cursor-pointer"
+                  >
+                    Gửi thêm yêu cầu cho phòng khác
+                  </button>
+                </div>
+              ) : (
+                <form onSubmit={handleSubmit} noValidate className="space-y-4">
+                  <div>
+                    <label
+                      htmlFor="consult-name"
+                      className="block text-sm font-semibold text-[#1A1E1B] mb-1.5"
+                    >
+                      Họ và tên anh/chị <span className="text-[#9B2C2C]">*</span>
+                    </label>
+                    <input
+                      id="consult-name"
+                      type="text"
+                      value={fullName}
+                      onChange={(e) => {
+                        setFullName(e.target.value);
+                        if (errors.fullName) {
+                          setErrors((prev) => ({ ...prev, fullName: '' }));
+                        }
+                      }}
+                      placeholder="Ví dụ: Anh Tuấn / Chị Hương"
+                      aria-invalid={Boolean(errors.fullName)}
+                      className={`w-full px-4 py-3 rounded-xl bg-[#F8F6F1] border text-sm text-[#1A1E1B] placeholder:text-[#7E8680] ${
+                        errors.fullName
+                          ? 'border-[#9B2C2C]'
+                          : 'border-[#143326]/15 focus:border-[#143326]'
+                      }`}
+                    />
+                    {errors.fullName && (
+                      <p role="alert" className="text-xs text-[#9B2C2C] mt-1 font-medium">
+                        {errors.fullName}
+                      </p>
+                    )}
+                  </div>
+
+                  <div>
+                    <label
+                      htmlFor="consult-phone"
+                      className="block text-sm font-semibold text-[#1A1E1B] mb-1.5"
+                    >
+                      Số điện thoại nhận phối cảnh Zalo{' '}
+                      <span className="text-[#9B2C2C]">*</span>
+                    </label>
+                    <input
+                      id="consult-phone"
+                      type="tel"
+                      value={phone}
+                      onChange={(e) => {
+                        setPhone(e.target.value);
+                        if (errors.phone) {
+                          setErrors((prev) => ({ ...prev, phone: '' }));
+                        }
+                      }}
+                      placeholder="Nhập số điện thoại của bạn (VD: 0982 688 996)"
+                      aria-invalid={Boolean(errors.phone)}
+                      className={`w-full px-4 py-3 rounded-xl bg-[#F8F6F1] border text-sm text-[#1A1E1B] placeholder:text-[#7E8680] tabular-nums ${
+                        errors.phone
+                          ? 'border-[#9B2C2C]'
+                          : 'border-[#143326]/15 focus:border-[#143326]'
+                      }`}
+                    />
+                    {errors.phone && (
+                      <p role="alert" className="text-xs text-[#9B2C2C] mt-1 font-medium">
+                        {errors.phone}
+                      </p>
+                    )}
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                      <label
+                        htmlFor="consult-space"
+                        className="block text-sm font-semibold text-[#1A1E1B] mb-1.5"
+                      >
+                        Không gian cần tư vấn
+                      </label>
+                      <select
+                        id="consult-space"
+                        value={spaceType}
+                        onChange={(e) => setSpaceType(e.target.value)}
+                        className="w-full px-3.5 py-3 rounded-xl bg-[#F8F6F1] border border-[#143326]/15 text-sm text-[#1A1E1B]"
+                      >
+                        <option>Phòng khách (Sofa &amp; Bàn trà)</option>
+                        <option>Phòng ăn (Bàn ghế nguyên tấm)</option>
+                        <option>Phòng ngủ Master</option>
+                        <option>Trọn gói căn hộ / Biệt thự</option>
+                      </select>
+                    </div>
+
+                    <div>
+                      <label
+                        htmlFor="consult-wood"
+                        className="block text-sm font-semibold text-[#1A1E1B] mb-1.5"
+                      >
+                        Dòng gỗ quan tâm
+                      </label>
+                      <select
+                        id="consult-wood"
+                        value={woodPreference}
+                        onChange={(e) => setWoodPreference(e.target.value)}
+                        className="w-full px-3.5 py-3 rounded-xl bg-[#F8F6F1] border border-[#143326]/15 text-sm text-[#1A1E1B]"
+                      >
+                        <option>Nhờ KTS đề xuất dòng gỗ</option>
+                        <option>Gỗ Óc Chó Bắc Mỹ (Loại 1)</option>
+                        <option>Gỗ Sồi Trắng Bắc Mỹ</option>
+                        <option>Gỗ Gõ Đỏ Pachy Nam Phi</option>
+                      </select>
+                    </div>
+                  </div>
+
+                  <div>
+                    <label
+                      htmlFor="consult-photo"
+                      className="block text-sm font-semibold text-[#1A1E1B] mb-1.5"
+                    >
+                      Tải ảnh phòng hoặc bản vẽ (Tùy chọn – JPG/PNG/PDF)
+                    </label>
+                    <label
+                      htmlFor="consult-photo"
+                      className="flex items-center justify-between gap-3 px-4 py-2.5 rounded-xl bg-[#F8F6F1] border border-dashed border-[#143326]/25 hover:border-[#143326] text-sm text-[#565D58] cursor-pointer transition-colors"
+                    >
+                      <span className="inline-flex items-center gap-2 truncate">
+                        <Upload className="w-4 h-4 text-[#8A6123] shrink-0" aria-hidden="true" />
+                        <span className="truncate">
+                          {fileName || 'Chọn ảnh từ thiết bị của bạn'}
+                        </span>
+                      </span>
+                      <span className="text-xs font-semibold text-[#143326] shrink-0">
+                        Chọn tệp
+                      </span>
+                    </label>
+                    <input
+                      id="consult-photo"
+                      type="file"
+                      accept="image/*,.pdf"
+                      className="sr-only"
+                      onChange={(e) => {
+                        const file = e.target.files?.[0];
+                        setFileName(file ? file.name : '');
+                      }}
+                    />
+                  </div>
+
+                  <div>
+                    <label
+                      htmlFor="consult-note"
+                      className="block text-sm font-semibold text-[#1A1E1B] mb-1.5"
+                    >
+                      Ghi chú kích thước tường hoặc năm sinh gia chủ
+                    </label>
+                    <textarea
+                      id="consult-note"
+                      rows={3}
+                      value={note}
+                      onChange={(e) => setNote(e.target.value)}
+                      placeholder="VD: Phòng khách dài 4m2, gia chủ sinh năm 1988, muốn kê sofa chữ I..."
+                      className="w-full px-4 py-3 rounded-xl bg-[#F8F6F1] border border-[#143326]/15 text-sm text-[#1A1E1B] placeholder:text-[#7E8680] resize-none"
+                    />
+                  </div>
+
+                  <button
+                    type="submit"
+                    className="w-full py-3.5 px-6 rounded-full bg-[#143326] text-[#FAF9F6] text-[15px] font-semibold hover:bg-[#1E4A38] transition-colors duration-150 cursor-pointer"
+                  >
+                    Gửi yêu cầu phối cảnh 3D miễn phí
+                  </button>
+                </form>
+              )}
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
