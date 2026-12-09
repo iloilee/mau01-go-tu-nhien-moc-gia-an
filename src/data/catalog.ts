@@ -6,12 +6,12 @@ import type {
 } from '../types/store';
 
 export const ASSETS = {
-  heroLiving: '/src/assets/images/hero_walnut_living_room_1796855432690.jpg',
-  sofa: '/src/assets/images/product_walnut_sofa_1796855431997.jpg',
-  dining: '/src/assets/images/product_dining_table_1796855432756.jpg',
-  bed: '/src/assets/images/product_walnut_bed_1796855432708.jpg',
-  console: '/src/assets/images/product_console_cabinet_1796855435628.jpg',
-  workshop: '/src/assets/images/workshop_craftsman_wood_1796855450486.jpg',
+  heroLiving: './src/assets/images/hero_walnut_living_room_1796855432690.jpg',
+  sofa: './src/assets/images/product_walnut_sofa_1796855431997.jpg',
+  dining: './src/assets/images/product_dining_table_1796855432756.jpg',
+  bed: './src/assets/images/product_walnut_bed_1796855432708.jpg',
+  console: './src/assets/images/product_console_cabinet_1796855435628.jpg',
+  workshop: './src/assets/images/workshop_craftsman_wood_1796855450486.jpg',
 };
 
 const STANDARD_WOODS: WoodOption[] = [
