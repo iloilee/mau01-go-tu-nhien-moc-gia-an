@@ -1,5 +1,15 @@
-import { useState } from 'react';
-import { ArrowRight, Compass, Hammer, ShieldCheck, Truck } from 'lucide-react';
+import { useRef, useState } from 'react';
+import {
+  ArrowRight,
+  ChevronLeft,
+  ChevronRight,
+  Compass,
+  Hammer,
+  Moon,
+  ShieldCheck,
+  Sun,
+  Truck,
+} from 'lucide-react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import {
   ASSETS,
@@ -11,6 +21,8 @@ import { SafeImage } from './SafeImage';
 import {
   AnimatedCounter,
   EASE_ARCHITECTURAL,
+  EditorialTextReveal,
+  GoldHairline,
   Reveal,
   SPRING_TAB,
   StaggerGroup,
@@ -32,57 +44,116 @@ export function ShowcaseAndGuaranteeSection({
 }: ShowcaseAndGuaranteeSectionProps) {
   const prefersReduced = useReducedMotion();
   const [activeWoodId, setActiveWoodId] = useState(WOOD_ATELIER_PROFILES[0].id);
+  const [lightingMode, setLightingMode] = useState<'daylight' | 'evening'>(
+    'daylight'
+  );
+  const [activeProjectIdx, setActiveProjectIdx] = useState(0);
+  const carouselRef = useRef<HTMLDivElement>(null);
 
   const activeWood =
     WOOD_ATELIER_PROFILES.find((w) => w.id === activeWoodId) ??
     WOOD_ATELIER_PROFILES[0];
 
+  const handleStepProject = (delta: number) => {
+    const nextIdx =
+      (activeProjectIdx + delta + CLIENT_PROJECTS.length) %
+      CLIENT_PROJECTS.length;
+    setActiveProjectIdx(nextIdx);
+    const el = carouselRef.current;
+    if (el) {
+      const card = el.children[nextIdx] as HTMLElement | undefined;
+      if (card && el.scrollWidth > el.clientWidth + 16) {
+        card.scrollIntoView({
+          behavior: prefersReduced ? 'auto' : 'smooth',
+          inline: 'center',
+          block: 'nearest',
+        });
+      }
+    }
+  };
+
   return (
     <>
-      {/* Real Client Projects — Proof adjacent to claims */}
+      {/* Real Client Projects — Navigable / Swipeable Showcase */}
       <section
         id="cong-trinh"
         aria-labelledby="projects-heading"
         className="scroll-mt-20 py-16 lg:py-20"
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <Reveal className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
-            <div>
-              <h2
-                id="projects-heading"
-                className="font-serif text-3xl sm:text-4xl font-bold text-[#14201A] tracking-tight"
-              >
-                Không Gian Thực Tế Nhà Khách Hàng
-              </h2>
-              <p className="text-[15px] text-[#565D58] mt-2 max-w-2xl">
-                Cảm nhận chân thực từ các gia chủ biệt thự, penthouse và kiến
-                trúc sư đối tác đã bàn giao nội thất Mộc Gia An.
-              </p>
+          <Reveal className="mb-10">
+            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+              <div>
+                <EditorialTextReveal>
+                  <h2
+                    id="projects-heading"
+                    className="font-serif text-3xl sm:text-4xl font-bold text-[#14201A] tracking-tight"
+                  >
+                    Không Gian Thực Tế Nhà Khách Hàng
+                  </h2>
+                </EditorialTextReveal>
+                <p className="text-[15px] text-[#565D58] mt-2 max-w-2xl">
+                  Cảm nhận chân thực từ các gia chủ biệt thự, penthouse và kiến
+                  trúc sư đối tác đã bàn giao nội thất Mộc Gia An.
+                </p>
+              </div>
+
+              <div className="flex items-center gap-2.5 self-start sm:self-auto">
+                <div className="inline-flex items-center gap-1.5 mr-1">
+                  <button
+                    type="button"
+                    onClick={() => handleStepProject(-1)}
+                    aria-label="Xem công trình trước"
+                    data-testid="projects-prev"
+                    className="w-9 h-9 rounded-full border border-[#143326]/20 bg-white text-[#143326] hover:border-[#B88A44] flex items-center justify-center transition-colors cursor-pointer"
+                  >
+                    <ChevronLeft className="w-4 h-4" aria-hidden="true" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleStepProject(1)}
+                    aria-label="Xem công trình tiếp theo"
+                    data-testid="projects-next"
+                    className="w-9 h-9 rounded-full border border-[#143326]/20 bg-white text-[#143326] hover:border-[#B88A44] flex items-center justify-center transition-colors cursor-pointer"
+                  >
+                    <ChevronRight className="w-4 h-4" aria-hidden="true" />
+                  </button>
+                </div>
+
+                <motion.button
+                  type="button"
+                  whileHover={prefersReduced ? undefined : { y: -2 }}
+                  whileTap={prefersReduced ? undefined : { scale: 0.98 }}
+                  onClick={onScrollToConsult}
+                  className="group inline-flex items-center gap-2 px-5 py-2.5 rounded-full border border-[#143326]/20 bg-white text-sm font-medium text-[#143326] hover:border-[#B88A44] transition-colors whitespace-nowrap cursor-pointer"
+                >
+                  <span>Đặt lịch khảo sát nhà bạn</span>
+                  <ArrowRight
+                    className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-1"
+                    aria-hidden="true"
+                  />
+                </motion.button>
+              </div>
             </div>
-            <motion.button
-              type="button"
-              whileHover={prefersReduced ? undefined : { y: -2 }}
-              whileTap={prefersReduced ? undefined : { scale: 0.98 }}
-              onClick={onScrollToConsult}
-              className="group inline-flex items-center gap-2 px-5 py-2.5 rounded-full border border-[#143326]/20 bg-white text-sm font-medium text-[#143326] hover:border-[#B88A44] transition-colors whitespace-nowrap self-start sm:self-auto cursor-pointer"
-            >
-              <span>Đặt lịch khảo sát nhà bạn</span>
-              <ArrowRight
-                className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-1"
-                aria-hidden="true"
-              />
-            </motion.button>
+            <GoldHairline className="mt-5" />
           </Reveal>
 
-          <StaggerGroup
-            stagger={0.09}
-            className="grid grid-cols-1 lg:grid-cols-3 gap-6"
+          <div
+            ref={carouselRef}
+            className="flex lg:grid lg:grid-cols-3 gap-6 overflow-x-auto lg:overflow-visible snap-x snap-mandatory pb-2 lg:pb-0 -mx-4 px-4 lg:mx-0 lg:px-0"
           >
-            {CLIENT_PROJECTS.map((project) => (
-              <StaggerItem key={project.id} className="flex">
+            {CLIENT_PROJECTS.map((project, idx) => {
+              const isSpotlight = idx === activeProjectIdx;
+              return (
                 <motion.article
+                  key={project.id}
+                  onClick={() => setActiveProjectIdx(idx)}
                   whileHover={prefersReduced ? undefined : { y: -4 }}
-                  className="group bg-white rounded-2xl border border-[#143326]/10 hover:border-[#B88A44]/50 overflow-hidden flex flex-col w-full transition-shadow duration-300 hover:shadow-[0_20px_38px_-24px_rgba(20,51,38,0.28)]"
+                  className={`group min-w-[84vw] sm:min-w-[60vw] lg:min-w-0 snap-center bg-white rounded-2xl border overflow-hidden flex flex-col w-full transition-all duration-300 ${
+                    isSpotlight
+                      ? 'border-[#B88A44]/75 shadow-[0_22px_42px_-24px_rgba(20,51,38,0.32)]'
+                      : 'border-[#143326]/10 hover:border-[#B88A44]/45 hover:shadow-[0_18px_34px_-24px_rgba(20,51,38,0.22)]'
+                  }`}
                 >
                   <div className="aspect-[16/10] w-full overflow-hidden bg-[#EFECE3]">
                     <SafeImage
@@ -112,7 +183,10 @@ export function ShowcaseAndGuaranteeSection({
                       </div>
                       <button
                         type="button"
-                        onClick={() => onOpenProductById(project.productId)}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          onOpenProductById(project.productId);
+                        }}
                         className="text-xs font-semibold text-[#143326] hover:text-[#8A6123] whitespace-nowrap shrink-0 cursor-pointer transition-colors"
                       >
                         Xem mẫu này →
@@ -120,11 +194,11 @@ export function ShowcaseAndGuaranteeSection({
                     </div>
                   </div>
                 </motion.article>
-              </StaggerItem>
-            ))}
-          </StaggerGroup>
+              );
+            })}
+          </div>
 
-          {/* Dark Workshop Experience Banner with Interactive Wood Material Explorer & Animated Counters */}
+          {/* Dark Workshop Experience Banner with Interactive Wood Material Explorer & Daylight/3000K Lighting Simulator */}
           <Reveal delay={0.08} className="mt-14">
             <div className="relative rounded-[26px] overflow-hidden bg-[#12261D] border border-[#143326]/15 shadow-[0_28px_56px_-28px_rgba(11,27,20,0.65)]">
               <SafeImage
@@ -142,9 +216,11 @@ export function ShowcaseAndGuaranteeSection({
                   <p className="text-xs font-semibold tracking-[0.14em] uppercase text-[#E3C184] mb-3">
                     Xưởng mộc Mộc Gia An · Giao lắp toàn quốc
                   </p>
-                  <h2 className="font-serif text-2xl sm:text-3xl lg:text-[34px] font-bold text-white leading-snug mb-3.5">
-                    Trải Nghiệm 18 Mẫu Vân Gỗ Thật &amp; Xem Mộc Trực Tiếp Tại Xưởng
-                  </h2>
+                  <EditorialTextReveal className="mb-3.5">
+                    <h2 className="font-serif text-2xl sm:text-3xl lg:text-[34px] font-bold text-white leading-snug">
+                      Trải Nghiệm 18 Mẫu Vân Gỗ Thật &amp; Xem Mộc Trực Tiếp Tại Xưởng
+                    </h2>
+                  </EditorialTextReveal>
                   <p className="text-sm sm:text-[15px] text-white/80 leading-relaxed max-w-xl mb-6">
                     Trực tiếp cảm nhận thớ gỗ Óc Chó Bắc Mỹ, Sồi Trắng, Gõ Đỏ cùng
                     mẫu vải lanh, da bò Ý và xem bản phối cảnh 3D chuẩn tỷ lệ trước
@@ -201,16 +277,57 @@ export function ShowcaseAndGuaranteeSection({
                   </div>
                 </div>
 
-                {/* Right column: Interactive Wood Material Explorer */}
+                {/* Right column: Interactive Wood Material Explorer + Daylight/Evening 3000K Simulator */}
                 <div className="lg:col-span-6">
-                  <div className="rounded-2xl bg-[#0B1A13]/75 backdrop-blur-md border border-white/15 p-5 sm:p-6">
+                  <div className="rounded-2xl bg-[#0B1A13]/80 backdrop-blur-md border border-white/15 p-5 sm:p-6">
                     <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
                       <p className="text-xs font-semibold tracking-[0.12em] uppercase text-[#E3C184]">
-                        Khám phá 3 dòng gỗ chủ lực
+                        Khám phá 3 dòng gỗ &amp; ánh sáng
                       </p>
-                      <span className="text-xs text-white/65">
-                        Chọn mẫu để xem thông số
-                      </span>
+
+                      {/* Daylight 5500K <-> Evening 3000K Lighting Simulator Toggle */}
+                      <div
+                        role="group"
+                        aria-label="Mô phỏng ánh sáng phòng lên vân gỗ"
+                        className="inline-flex items-center gap-1 p-0.5 rounded-lg bg-white/[0.08] border border-white/12"
+                      >
+                        {(
+                          [
+                            { id: 'daylight', label: 'Ban ngày 5500K', icon: Sun },
+                            { id: 'evening', label: 'Đèn vàng 3000K', icon: Moon },
+                          ] as const
+                        ).map((mode) => {
+                          const active = lightingMode === mode.id;
+                          const Icon = mode.icon;
+                          return (
+                            <button
+                              key={mode.id}
+                              type="button"
+                              aria-pressed={active}
+                              data-testid={`lighting-mode-${mode.id}`}
+                              onClick={() => setLightingMode(mode.id)}
+                              className={`relative px-2.5 py-1.5 rounded-md text-[11px] font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap ${
+                                active
+                                  ? 'text-[#0E1E16]'
+                                  : 'text-white/75 hover:text-white'
+                              }`}
+                            >
+                              {active && (
+                                <motion.span
+                                  layoutId="atelier-lighting-pill"
+                                  transition={SPRING_TAB}
+                                  className="absolute inset-0 rounded-md bg-[#F2D59B]"
+                                />
+                              )}
+                              <Icon
+                                className="relative z-10 w-3 h-3"
+                                aria-hidden="true"
+                              />
+                              <span className="relative z-10">{mode.label}</span>
+                            </button>
+                          );
+                        })}
+                      </div>
                     </div>
 
                     {/* Interactive Wood Tabs */}
@@ -257,23 +374,40 @@ export function ShowcaseAndGuaranteeSection({
                     {/* Animated Wood Spec Panel */}
                     <AnimatePresence mode="wait">
                       <motion.div
-                        key={activeWood.id}
-                        initial={prefersReduced ? false : { opacity: 0, y: 10 }}
+                        key={`${activeWood.id}-${lightingMode}`}
+                        initial={prefersReduced ? false : { opacity: 0.35, y: 8 }}
                         animate={{ opacity: 1, y: 0 }}
-                        exit={prefersReduced ? { opacity: 0 } : { opacity: 0, y: -8 }}
-                        transition={{ duration: 0.3, ease: EASE_ARCHITECTURAL }}
+                        exit={prefersReduced ? { opacity: 0 } : { opacity: 0, y: -6 }}
+                        transition={{ duration: 0.28, ease: EASE_ARCHITECTURAL }}
                         className="space-y-4"
                       >
-                        {/* Tactile Wood Grain Swatch Band */}
+                        {/* Tactile Wood Grain Swatch Band reacting to Daylight / Evening 3000K */}
                         <div
-                          className="h-24 rounded-xl border border-white/15 relative overflow-hidden flex items-end p-4"
-                          style={{ background: activeWood.grainGradient }}
+                          data-testid="atelier-wood-swatch"
+                          className="h-28 rounded-xl border border-white/15 relative overflow-hidden flex items-end p-4 transition-all duration-500"
+                          style={{
+                            background:
+                              lightingMode === 'evening'
+                                ? activeWood.eveningGrainGradient
+                                : activeWood.grainGradient,
+                          }}
                         >
                           <div
-                            className="absolute inset-0 opacity-20"
+                            className="absolute inset-0 opacity-22"
                             style={{
                               backgroundImage:
-                                'repeating-linear-gradient(12deg, rgba(255,255,255,0.18) 0px, rgba(255,255,255,0.18) 1px, transparent 1px, transparent 9px)',
+                                'repeating-linear-gradient(12deg, rgba(255,255,255,0.2) 0px, rgba(255,255,255,0.2) 1px, transparent 1px, transparent 9px)',
+                            }}
+                            aria-hidden="true"
+                          />
+                          {/* Warm evening lamp sheen vs crisp daylight sky reflection */}
+                          <div
+                            className="absolute inset-0 transition-opacity duration-500 pointer-events-none"
+                            style={{
+                              background:
+                                lightingMode === 'evening'
+                                  ? 'radial-gradient(circle at 82% 18%, rgba(255,198,109,0.34), transparent 62%)'
+                                  : 'radial-gradient(circle at 18% 12%, rgba(255,255,255,0.22), transparent 55%)',
                             }}
                             aria-hidden="true"
                           />
@@ -287,8 +421,10 @@ export function ShowcaseAndGuaranteeSection({
                           </div>
                         </div>
 
-                        <p className="text-sm text-white/82 leading-relaxed">
-                          {activeWood.character}
+                        <p className="text-sm text-white/85 leading-relaxed">
+                          {lightingMode === 'evening'
+                            ? activeWood.eveningNote
+                            : activeWood.daylightNote}
                         </p>
 
                         <div className="grid grid-cols-3 gap-2.5 pt-2 border-t border-white/10 text-left">
@@ -333,27 +469,32 @@ export function ShowcaseAndGuaranteeSection({
         className="linen-grid-bg py-16 lg:py-20 border-y border-[#143326]/8"
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <Reveal className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
-            <div>
-              <h2
-                id="guarantees-heading"
-                className="font-serif text-3xl sm:text-4xl font-bold text-[#14201A] tracking-tight"
+          <Reveal className="mb-10">
+            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+              <div>
+                <EditorialTextReveal>
+                  <h2
+                    id="guarantees-heading"
+                    className="font-serif text-3xl sm:text-4xl font-bold text-[#14201A] tracking-tight"
+                  >
+                    Cam Kết Vàng Từ Xưởng Mộc Gia An
+                  </h2>
+                </EditorialTextReveal>
+                <p className="text-[15px] text-[#565D58] mt-2">
+                  Chuẩn mực nghề mộc thực thụ làm nên uy tín bền vững suốt 15 năm
+                  chế tác nội thất gỗ tự nhiên.
+                </p>
+              </div>
+              <motion.button
+                type="button"
+                whileHover={prefersReduced ? undefined : { y: -2 }}
+                onClick={onScrollToConsult}
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-white border border-[#143326]/15 text-sm font-medium text-[#143326] hover:border-[#B88A44] transition-colors whitespace-nowrap self-start sm:self-auto cursor-pointer"
               >
-                Cam Kết Vàng Từ Xưởng Mộc Gia An
-              </h2>
-              <p className="text-[15px] text-[#565D58] mt-2">
-                Chuẩn mực nghề mộc thực thụ làm nên uy tín bền vững suốt 15 năm
-                chế tác nội thất gỗ tự nhiên.
-              </p>
+                <span>Nhận hồ sơ năng lực xưởng →</span>
+              </motion.button>
             </div>
-            <motion.button
-              type="button"
-              whileHover={prefersReduced ? undefined : { y: -2 }}
-              onClick={onScrollToConsult}
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-white border border-[#143326]/15 text-sm font-medium text-[#143326] hover:border-[#B88A44] transition-colors whitespace-nowrap self-start sm:self-auto cursor-pointer"
-            >
-              <span>Nhận hồ sơ năng lực xưởng →</span>
-            </motion.button>
+            <GoldHairline className="mt-5" />
           </Reveal>
 
           <StaggerGroup
@@ -390,3 +531,4 @@ export function ShowcaseAndGuaranteeSection({
     </>
   );
 }
+

@@ -226,3 +226,200 @@ export function resolveActiveSection(
   return active;
 }
 
+export type LoBanRulerType = '42.9' | '52.2';
+
+export interface LoBanCungInfo {
+  name: string;
+  isAuspicious: boolean;
+  subCungs: string[];
+  meaning: string;
+}
+
+export interface LoBanEvaluation {
+  cm: number;
+  rulerType: LoBanRulerType;
+  cungIndex: number;
+  cung: LoBanCungInfo;
+  subCungName: string;
+  nearestGoodCm: number;
+}
+
+const LOBAN_429_CUNGS: LoBanCungInfo[] = [
+  {
+    name: 'Cung Tài',
+    isAuspicious: true,
+    subCungs: ['Tài Đức', 'Bảo Khố', 'Lục Hợp', 'Nghênh Phúc'],
+    meaning: 'Chiêu tài tụ lộc, gia chủ đón phúc khí và gặp nhiều thuận lợi.',
+  },
+  {
+    name: 'Cung Bệnh',
+    isAuspicious: false,
+    subCungs: ['Thoái Tài', 'Công Sự', 'Lao Chấp', 'Cô Quả'],
+    meaning: 'Cung không thuận cho sức khỏe và tài khí — nên dịch nhẹ sang Cung Tài hoặc Cung Nghĩa.',
+  },
+  {
+    name: 'Cung Ly',
+    isAuspicious: false,
+    subCungs: ['Trường Khố', 'Kiếp Tài', 'Quan Quỷ', 'Thất Thoát'],
+    meaning: 'Dễ gây cảm giác mất cân bằng không gian — nên điều chỉnh tăng thêm vài centimet.',
+  },
+  {
+    name: 'Cung Nghĩa',
+    isAuspicious: true,
+    subCungs: ['Thêm Đinh', 'Ích Lợi', 'Quý Tử', 'Đại Cát'],
+    meaning: 'Gia đạo êm ấm, con cháu sum vầy, mọi sự hanh thông đại cát.',
+  },
+  {
+    name: 'Cung Quan',
+    isAuspicious: true,
+    subCungs: ['Thuận Khoa', 'Hoành Tài', 'Tiến Ích', 'Phú Quý'],
+    meaning: 'Công danh thăng tiến, phú quý bền vững — rất được ưa chuộng cho bàn ăn & sofa.',
+  },
+  {
+    name: 'Cung Kiếp',
+    isAuspicious: false,
+    subCungs: ['Tử Biệt', 'Thoái Khẩu', 'Ly Hương', 'Tài Thất'],
+    meaning: 'Cung đen nên tránh khi đóng đồ nội thất — gợi ý chuyển sang Cung Quan hoặc Cung Bản.',
+  },
+  {
+    name: 'Cung Hại',
+    isAuspicious: false,
+    subCungs: ['Tai Chí', 'Tử Tuyệt', 'Bệnh Lâm', 'Khẩu Thiệt'],
+    meaning: 'Không tốt cho sự ổn định lâu dài — chỉ cần tăng 3–5 cm sẽ vào cung đỏ Hưng Vượng.',
+  },
+  {
+    name: 'Cung Bản',
+    isAuspicious: true,
+    subCungs: ['Tài Chí', 'Đăng Khoa', 'Tiến Bảo', 'Hưng Vượng'],
+    meaning: 'Nền tảng vững chắc, tiến bảo hưng vượng, lý tưởng cho đồ gỗ nguyên khối khổ lớn.',
+  },
+];
+
+const LOBAN_522_CUNGS: LoBanCungInfo[] = [
+  {
+    name: 'Quý Nhân',
+    isAuspicious: true,
+    subCungs: ['Quyền Lộc', 'Trung Tín', 'Tác Quan', 'Phát Đạt'],
+    meaning: 'Gặp quý nhân phù trợ, nhà cửa thông thoáng và làm ăn phát đạt.',
+  },
+  {
+    name: 'Hiểm Họa',
+    isAuspicious: false,
+    subCungs: ['Án Thành', 'Hỗn Nhân', 'Thất Hiếu', 'Tai Họa'],
+    meaning: 'Cung đen thông thủy — nên điều chỉnh lọt lòng sang Quý Nhân hoặc Thiên Tài.',
+  },
+  {
+    name: 'Thiên Tai',
+    isAuspicious: false,
+    subCungs: ['Hoàn Tử', 'Quan Tài', 'Thân Tàn', 'Thất Tài'],
+    meaning: 'Không thuận cho lối đi hoặc cửa thông thủy — nên nới rộng thêm vài centimet.',
+  },
+  {
+    name: 'Thiên Tài',
+    isAuspicious: true,
+    subCungs: ['Thi Thơ', 'Văn Học', 'Thanh Quý', 'Tác Lộc'],
+    meaning: 'Tài lộc tự nhiên, gia chủ thông tuệ, con cái học hành đỗ đạt.',
+  },
+  {
+    name: 'Nhân Lộc',
+    isAuspicious: true,
+    subCungs: ['Trí Tồn', 'Phú Quý', 'Tiến Bửu', 'Thập Thiện'],
+    meaning: 'Gia đình sung túc, đón nhiều cát khí vào không gian sinh hoạt chung.',
+  },
+  {
+    name: 'Cô Độc',
+    isAuspicious: false,
+    subCungs: ['Bạc Nghịch', 'Vô Vọng', 'Ly Tán', 'Tửu Thực'],
+    meaning: 'Cung đen nên tránh — chỉ cần điều chỉnh nhẹ sang Nhân Lộc hoặc Tể Tướng.',
+  },
+  {
+    name: 'Thiên Tặc',
+    isAuspicious: false,
+    subCungs: ['Phong Bệnh', 'Chiêu Ôn', 'Ôn Tài', 'Ngục Tù'],
+    meaning: 'Không nên chọn cho khoảng thông thủy — tăng thêm vài cm sẽ vào cung Tể Tướng.',
+  },
+  {
+    name: 'Tể Tướng',
+    isAuspicious: true,
+    subCungs: ['Đại Tài', 'Thi Thơ', 'Hoạch Tài', 'Hiếu Tử'],
+    meaning: 'Hanh thông mọi mặt, sinh tài vượng khí, rất đẹp cho khoảng thông thủy phòng khách.',
+  },
+];
+
+export function evaluateLoBan(
+  cm: number,
+  rulerType: LoBanRulerType = '42.9'
+): LoBanEvaluation {
+  const safeCm = Math.max(40, Math.min(400, Math.round(cm)));
+  const cycle = rulerType === '42.9' ? 42.9 : 52.2;
+  const cungs = rulerType === '42.9' ? LOBAN_429_CUNGS : LOBAN_522_CUNGS;
+  const cungWidth = cycle / 8;
+
+  const posInCycle = ((safeCm % cycle) + cycle) % cycle;
+  const cungIndex = Math.min(7, Math.floor(posInCycle / cungWidth));
+  const cung = cungs[cungIndex];
+
+  const posInCung = posInCycle - cungIndex * cungWidth;
+  const subIndex = Math.min(3, Math.floor((posInCung / cungWidth) * 4));
+  const subCungName = cung.subCungs[subIndex];
+
+  let nearestGoodCm = safeCm;
+  if (!cung.isAuspicious) {
+    for (let delta = 1; delta <= 15; delta++) {
+      for (const candidate of [safeCm + delta, safeCm - delta]) {
+        if (candidate < 40 || candidate > 400) continue;
+        const p = ((candidate % cycle) + cycle) % cycle;
+        const idx = Math.min(7, Math.floor(p / cungWidth));
+        if (cungs[idx].isAuspicious) {
+          nearestGoodCm = candidate;
+          delta = 99;
+          break;
+        }
+      }
+    }
+  }
+
+  return {
+    cm: safeCm,
+    rulerType,
+    cungIndex,
+    cung,
+    subCungName,
+    nearestGoodCm,
+  };
+}
+
+/**
+ * Finds catalog products whose sizes are closest to the requested Lỗ Ban length (in cm).
+ */
+export function findProductsNearLength(
+  products: Product[],
+  targetCm: number
+): { product: Product; matchedSizeLabel: string; diffCm: number }[] {
+  const matches: { product: Product; matchedSizeLabel: string; diffCm: number }[] = [];
+
+  for (const product of products) {
+    let bestDiff = Number.POSITIVE_INFINITY;
+    let bestLabel = product.sizes[0]?.label ?? '';
+
+    for (const size of product.sizes) {
+      const m = size.label.match(/(\d{3})/) ?? size.dimensions.match(/(\d{3})/);
+      if (m) {
+        const len = Number.parseInt(m[1], 10);
+        const diff = Math.abs(len - targetCm);
+        if (diff < bestDiff) {
+          bestDiff = diff;
+          bestLabel = size.label;
+        }
+      }
+    }
+
+    if (bestDiff <= 45) {
+      matches.push({ product, matchedSizeLabel: bestLabel, diffCm: bestDiff });
+    }
+  }
+
+  return matches.sort((a, b) => a.diffCm - b.diffCm).slice(0, 3);
+}
+
+

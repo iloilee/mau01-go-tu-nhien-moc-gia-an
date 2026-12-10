@@ -2,7 +2,13 @@ import { motion, useReducedMotion } from 'motion/react';
 import { JOURNAL_ARTICLES } from '../data/catalog';
 import type { JournalArticle } from '../types/store';
 import { SafeImage } from './SafeImage';
-import { Reveal, StaggerGroup, StaggerItem } from './MotionPrimitives';
+import {
+  EditorialTextReveal,
+  GoldHairline,
+  Reveal,
+  StaggerGroup,
+  StaggerItem,
+} from './MotionPrimitives';
 
 interface JournalSectionProps {
   onReadArticle: (article: JournalArticle) => void;
@@ -18,19 +24,22 @@ export function JournalSection({ onReadArticle }: JournalSectionProps) {
       className="scroll-mt-20 py-16 lg:py-20"
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <Reveal className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
+        <Reveal className="mb-10">
           <div>
-            <h2
-              id="journal-heading"
-              className="font-serif text-3xl sm:text-4xl font-bold text-[#14201A] tracking-tight"
-            >
-              Cẩm Nang Nội Thất &amp; Không Gian Sống
-            </h2>
+            <EditorialTextReveal>
+              <h2
+                id="journal-heading"
+                className="font-serif text-3xl sm:text-4xl font-bold text-[#14201A] tracking-tight"
+              >
+                Cẩm Nang Nội Thất &amp; Không Gian Sống
+              </h2>
+            </EditorialTextReveal>
             <p className="text-[15px] text-[#565D58] mt-2 max-w-2xl">
               Kinh nghiệm phân biệt gỗ Óc Chó loại 1, bố trí chuẩn thước Lỗ Ban
               và bảo dưỡng bề mặt dầu thực vật từ nghệ nhân Mộc Gia An.
             </p>
           </div>
+          <GoldHairline className="mt-5" />
         </Reveal>
 
         <StaggerGroup

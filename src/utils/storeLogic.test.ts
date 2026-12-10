@@ -3,7 +3,9 @@ import assert from 'node:assert/strict';
 import {
   calculateCartTotals,
   calculateConfiguredPrice,
+  evaluateLoBan,
   filterProducts,
+  findProductsNearLength,
   formatVnd,
   lookupNguHanh,
   resolveActiveSection,
@@ -127,5 +129,31 @@ test('resolveActiveSection selects the correct section as scrollY advances', () 
   assert.equal(resolveActiveSection(sections, 1700), 'tu-van-3d');
   assert.equal(resolveActiveSection(sections, 3400), 'cam-nang');
   assert.equal(resolveActiveSection([], 100), 'hero');
+});
+
+test('evaluateLoBan identifies auspicious red cungs and suggests nearest good dimension for hung values', () => {
+  const sofa215 = evaluateLoBan(215, '42.9');
+  assert.equal(sofa215.cung.isAuspicious, true);
+  assert.equal(sofa215.cung.name, 'Cung Tài');
+  assert.equal(sofa215.nearestGoodCm, 215);
+
+  const dining236 = evaluateLoBan(236, '42.9');
+  assert.equal(dining236.cung.isAuspicious, true);
+  assert.equal(dining236.cung.name, 'Cung Quan');
+
+  const hung225 = evaluateLoBan(225, '42.9');
+  assert.equal(hung225.cung.isAuspicious, false);
+  assert.notEqual(hung225.nearestGoodCm, 225);
+  assert.equal(evaluateLoBan(hung225.nearestGoodCm, '42.9').cung.isAuspicious, true);
+
+  const opening153 = evaluateLoBan(153, '52.2');
+  assert.equal(opening153.cung.isAuspicious, true);
+  assert.equal(opening153.cung.name, 'Tể Tướng');
+});
+
+test('findProductsNearLength recommends matching furniture near the selected Lỗ Ban size', () => {
+  const near215 = findProductsNearLength(PRODUCTS, 215);
+  assert.ok(near215.length >= 1);
+  assert.equal(near215[0].diffCm, 0);
 });
 

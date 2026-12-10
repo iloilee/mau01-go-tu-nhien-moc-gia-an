@@ -1,6 +1,16 @@
-import { useEffect, useState } from 'react';
-import { Check, Minus, Plus, ShieldCheck, ShoppingBag, X } from 'lucide-react';
+import { useEffect, useState, type MouseEvent } from 'react';
+import {
+  Check,
+  Minus,
+  Plus,
+  ShieldCheck,
+  ShoppingBag,
+  X,
+  ZoomIn,
+  ZoomOut,
+} from 'lucide-react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
+import { ASSETS } from '../data/catalog';
 import type { CartItem, Product } from '../types/store';
 import { calculateConfiguredPrice, formatVnd } from '../utils/storeLogic';
 import { SafeImage } from './SafeImage';
@@ -23,6 +33,13 @@ export function ProductConfigModal({
   const [selectedSizeId, setSelectedSizeId] = useState<string>('');
   const [selectedWoodId, setSelectedWoodId] = useState<string>('');
   const [quantity, setQuantity] = useState<number>(1);
+  const [activeAngleIdx, setActiveAngleIdx] = useState<number>(0);
+  const [isHoverZoom, setIsHoverZoom] = useState<boolean>(false);
+  const [zoomLocked, setZoomLocked] = useState<boolean>(false);
+  const [zoomOrigin, setZoomOrigin] = useState<{ x: number; y: number }>({
+    x: 50,
+    y: 50,
+  });
 
   useEffect(() => {
     if (!product) return;
@@ -30,6 +47,9 @@ export function ProductConfigModal({
     const matchingWood = product.woods.find((w) => w.id === initialWoodId);
     setSelectedWoodId(matchingWood?.id ?? product.woods[0]?.id ?? '');
     setQuantity(1);
+    setActiveAngleIdx(0);
+    setZoomLocked(false);
+    setIsHoverZoom(false);
   }, [product, initialWoodId]);
 
   useEffect(() => {
@@ -40,6 +60,40 @@ export function ProductConfigModal({
     window.addEventListener('keydown', handleKey);
     return () => window.removeEventListener('keydown', handleKey);
   }, [product, onClose]);
+
+  const galleryAngles = product
+    ? [
+        {
+          id: 'main',
+          label: 'Chính diện',
+          src: product.image,
+          alt: product.imageAlt,
+        },
+        {
+          id: 'macro',
+          label: 'Cận mộng & vân gỗ',
+          src: ASSETS.macroJoinery,
+          alt: `Cận cảnh khớp mộng âm dương và thớ gỗ tự nhiên của ${product.name}`,
+        },
+        {
+          id: 'context',
+          label: 'Phối cảnh không gian',
+          src: ASSETS.heroLiving,
+          alt: `Phối cảnh ứng dụng thực tế phong cách Mộc Gia An`,
+        },
+      ]
+    : [];
+
+  const activeAngle = galleryAngles[activeAngleIdx] ?? galleryAngles[0];
+  const zoomed = zoomLocked || isHoverZoom;
+
+  const handleGalleryMouseMove = (e: MouseEvent<HTMLDivElement>) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    if (rect.width <= 0 || rect.height <= 0) return;
+    const x = Math.max(5, Math.min(95, ((e.clientX - rect.left) / rect.width) * 100));
+    const y = Math.max(5, Math.min(95, ((e.clientY - rect.top) / rect.height) * 100));
+    setZoomOrigin({ x, y });
+  };
 
   const selectedSize = product
     ? product.sizes.find((s) => s.id === selectedSizeId) ?? product.sizes[0]
@@ -77,7 +131,7 @@ export function ProductConfigModal({
 
   return (
     <AnimatePresence>
-      {product && selectedSize && selectedWood && pricing && (
+      {product && selectedSize && selectedWood && pricing && activeAngle && (
         <motion.div
           key="config-modal-backdrop"
           initial={{ opacity: 0 }}
@@ -126,14 +180,102 @@ export function ProductConfigModal({
 
             {/* Scrollable Content */}
             <div className="overflow-y-auto p-6 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8">
-              {/* Left image + key specs */}
-              <div className="lg:col-span-5 space-y-4">
-                <div className="aspect-[4/3] rounded-2xl overflow-hidden bg-[#EFEBE2] border border-[#143326]/10">
-                  <SafeImage
-                    src={product.image}
-                    alt={product.imageAlt}
-                    className="w-full h-full object-cover"
-                  />
+              {/* Left multi-angle gallery + macro zoom + key specs */}
+              <div className="lg:col-span-5 space-y-3.5">
+                <div
+                  onMouseEnter={() => setIsHoverZoom(true)}
+                  onMouseLeave={() => setIsHoverZoom(false)}
+                  onMouseMove={handleGalleryMouseMove}
+                  data-testid="modal-macro-viewer"
+                  className="relative aspect-[4/3] rounded-2xl overflow-hidden bg-[#EFEBE2] border border-[#143326]/10 cursor-zoom-in group"
+                >
+                  <AnimatePresence mode="wait">
+                    <motion.div
+                      key={activeAngle.id}
+                      initial={{ opacity: 0.25 }}
+                      animate={{ opacity: 1 }}
+                      exit={{ opacity: 0.25 }}
+                      transition={{ duration: 0.25 }}
+                      className="w-full h-full"
+                    >
+                      <SafeImage
+                        src={activeAngle.src}
+                        alt={activeAngle.alt}
+                        className="w-full h-full object-cover transition-transform duration-200 ease-out"
+                        style={
+                          zoomed && !prefersReduced
+                            ? {
+                                transform: 'scale(1.85)',
+                                transformOrigin: `${zoomOrigin.x}% ${zoomOrigin.y}%`,
+                              }
+                            : undefined
+                        }
+                      />
+                    </motion.div>
+                  </AnimatePresence>
+
+                  {/* Zoom toggle button for touch & explicit control */}
+                  <button
+                    type="button"
+                    onClick={() => setZoomLocked((z) => !z)}
+                    aria-pressed={zoomLocked}
+                    aria-label={
+                      zoomLocked ? 'Tắt phóng to vân gỗ' : 'Phóng to soi cận thớ gỗ'
+                    }
+                    className="absolute bottom-3 right-3 z-10 inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-[#101F18]/80 text-white text-[11px] font-medium backdrop-blur-xs hover:bg-[#143326] transition-colors cursor-pointer"
+                  >
+                    {zoomLocked ? (
+                      <>
+                        <ZoomOut className="w-3.5 h-3.5" aria-hidden="true" />
+                        <span>Thu gọn</span>
+                      </>
+                    ) : (
+                      <>
+                        <ZoomIn className="w-3.5 h-3.5" aria-hidden="true" />
+                        <span>Soi cận vân gỗ</span>
+                      </>
+                    )}
+                  </button>
+                </div>
+
+                {/* 3-Angle Thumbnail Strip */}
+                <div
+                  role="tablist"
+                  aria-label="Chọn góc nhìn sản phẩm"
+                  className="grid grid-cols-3 gap-2"
+                >
+                  {galleryAngles.map((angle, idx) => {
+                    const active = idx === activeAngleIdx;
+                    return (
+                      <button
+                        key={angle.id}
+                        type="button"
+                        role="tab"
+                        aria-selected={active}
+                        data-testid={`gallery-angle-${angle.id}`}
+                        onClick={() => {
+                          setActiveAngleIdx(idx);
+                          setZoomLocked(false);
+                        }}
+                        className={`rounded-xl overflow-hidden border text-left transition-all cursor-pointer bg-white ${
+                          active
+                            ? 'border-[#143326] ring-1 ring-[#B88A44]'
+                            : 'border-[#143326]/12 opacity-80 hover:opacity-100'
+                        }`}
+                      >
+                        <div className="aspect-[16/10] w-full overflow-hidden bg-[#EFEBE2]">
+                          <SafeImage
+                            src={angle.src}
+                            alt={angle.label}
+                            className="w-full h-full object-cover"
+                          />
+                        </div>
+                        <span className="block px-2 py-1 text-[10.5px] font-semibold text-[#14201A] truncate text-center">
+                          {angle.label}
+                        </span>
+                      </button>
+                    );
+                  })}
                 </div>
 
                 <p className="text-sm text-[#4C544F] leading-relaxed">

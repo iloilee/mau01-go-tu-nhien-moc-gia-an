@@ -1,10 +1,11 @@
-import { useState } from 'react';
+import { useEffect, useState, type CSSProperties } from 'react';
 import { Layers } from 'lucide-react';
 
 interface SafeImageProps {
   src: string;
   alt: string;
   className?: string;
+  style?: CSSProperties;
   fallbackTitle?: string;
 }
 
@@ -12,9 +13,14 @@ export function SafeImage({
   src,
   alt,
   className = '',
+  style,
   fallbackTitle,
 }: SafeImageProps) {
   const [failed, setFailed] = useState(false);
+
+  useEffect(() => {
+    setFailed(false);
+  }, [src]);
 
   if (failed) {
     return (
@@ -35,9 +41,11 @@ export function SafeImage({
     <img
       src={src}
       alt={alt}
+      style={style}
       referrerPolicy="no-referrer"
       onError={() => setFailed(true)}
       className={className}
     />
   );
 }
+

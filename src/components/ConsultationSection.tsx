@@ -1,10 +1,14 @@
-import { useState, type FormEvent } from 'react';
-import { CheckCircle2, Upload } from 'lucide-react';
+import { useRef, useState, type FormEvent, type PointerEvent } from 'react';
+import { CheckCircle2, MoveHorizontal, Upload } from 'lucide-react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
+import { ASSETS } from '../data/catalog';
 import type { ConsultationSubmission } from '../types/store';
 import { validateConsultationForm } from '../utils/storeLogic';
+import { SafeImage } from './SafeImage';
 import {
   EASE_ARCHITECTURAL,
+  EditorialTextReveal,
+  GoldHairline,
   Reveal,
   StaggerGroup,
   StaggerItem,
@@ -38,6 +42,10 @@ export function ConsultationSection({
   onSubmitSuccess,
 }: ConsultationSectionProps) {
   const prefersReduced = useReducedMotion();
+  const sliderContainerRef = useRef<HTMLDivElement>(null);
+  const [splitPercent, setSplitPercent] = useState(46);
+  const [isDraggingSlider, setIsDraggingSlider] = useState(false);
+
   const [fullName, setFullName] = useState('');
   const [phone, setPhone] = useState('');
   const [spaceType, setSpaceType] = useState('Phòng khách (Sofa & Bàn trà)');
@@ -49,6 +57,34 @@ export function ConsultationSection({
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [latestSubmitted, setLatestSubmitted] =
     useState<ConsultationSubmission | null>(null);
+
+  const updateSliderFromClientX = (clientX: number) => {
+    const el = sliderContainerRef.current;
+    if (!el) return;
+    const rect = el.getBoundingClientRect();
+    if (rect.width <= 0) return;
+    const rawPct = ((clientX - rect.left) / rect.width) * 100;
+    setSplitPercent(Math.round(Math.max(8, Math.min(92, rawPct))));
+  };
+
+  const handleSliderPointerDown = (e: PointerEvent<HTMLDivElement>) => {
+    setIsDraggingSlider(true);
+    e.currentTarget.setPointerCapture(e.pointerId);
+    updateSliderFromClientX(e.clientX);
+  };
+
+  const handleSliderPointerMove = (e: PointerEvent<HTMLDivElement>) => {
+    if (!isDraggingSlider) return;
+    updateSliderFromClientX(e.clientX);
+  };
+
+  const handleSliderPointerUp = (e: PointerEvent<HTMLDivElement>) => {
+    if (!isDraggingSlider) return;
+    setIsDraggingSlider(false);
+    if (e.currentTarget.hasPointerCapture(e.pointerId)) {
+      e.currentTarget.releasePointerCapture(e.pointerId);
+    }
+  };
 
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
@@ -92,37 +128,120 @@ export function ConsultationSection({
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
-          {/* Left column: Headline + 3 numbered steps */}
+          {/* Left column: Headline + Interactive Before/After 3D Comparison + 3 steps */}
           <div className="lg:col-span-6">
             <Reveal>
-              <p className="text-xs font-semibold tracking-[0.14em] uppercase text-[#E3C184] mb-4">
+              <p className="text-xs font-semibold tracking-[0.14em] uppercase text-[#E3C184] mb-3.5">
                 Đặc quyền miễn phí tại Mộc Gia An
               </p>
 
-              <h2
-                id="consultation-heading"
-                className="font-serif text-3xl sm:text-[40px] leading-[1.18] font-bold text-white mb-4"
-              >
-                Bạn phân vân mẫu gỗ nào{' '}
-                <em className="italic font-semibold text-[#D9AD62]">
-                  hợp nhất với phòng nhà mình?
-                </em>
-              </h2>
+              <EditorialTextReveal className="mb-4">
+                <h2
+                  id="consultation-heading"
+                  className="font-serif text-3xl sm:text-[40px] leading-[1.18] font-bold text-white"
+                >
+                  Bạn phân vân mẫu gỗ nào{' '}
+                  <em className="italic font-semibold text-[#D9AD62]">
+                    hợp nhất với phòng nhà mình?
+                  </em>
+                </h2>
+              </EditorialTextReveal>
 
-              <p className="text-[15px] leading-relaxed text-white/80 mb-8 max-w-xl">
-                Chỉ cần gửi ảnh phòng khách, phòng ăn hoặc bản vẽ mặt bằng qua biểu
-                mẫu bên cạnh, kiến trúc sư Mộc Gia An sẽ dựng 2–3 phương án phối
-                cảnh 3D chuẩn tỷ lệ Lỗ Ban hoàn toàn miễn phí.
+              <p className="text-[15px] leading-relaxed text-white/80 mb-5 max-w-xl">
+                Kéo thanh trượt dưới đây để xem phòng trống trước và sau khi kiến
+                trúc sư Mộc Gia An dựng phối cảnh 3D gỗ Óc Chó chuẩn tỷ lệ Lỗ Ban.
               </p>
             </Reveal>
 
-            <StaggerGroup stagger={0.1} className="relative space-y-4">
+            {/* Interactive Before / After 3D Comparison Slider */}
+            <Reveal delay={0.08} className="mb-7">
+              <div className="flex items-center justify-between text-xs text-white/75 mb-2">
+                <span>So sánh trực quan · Mặt bằng thô ↔ Phối cảnh 3D</span>
+                <span className="text-[#E3C184] font-semibold tabular-nums">
+                  {splitPercent}% hiện trạng
+                </span>
+              </div>
+
+              <div
+                ref={sliderContainerRef}
+                onPointerDown={handleSliderPointerDown}
+                onPointerMove={handleSliderPointerMove}
+                onPointerUp={handleSliderPointerUp}
+                onPointerCancel={handleSliderPointerUp}
+                data-testid="before-after-slider"
+                className="relative aspect-[16/10] w-full rounded-2xl overflow-hidden border border-white/20 shadow-2xl select-none touch-none cursor-ew-resize bg-[#0D1E16]"
+              >
+                {/* Base Layer: After (3D Furnished Living Room) */}
+                <SafeImage
+                  src={ASSETS.heroLiving}
+                  alt="Phối cảnh 3D phòng khách sau khi bố trí nội thất gỗ Óc Chó Mộc Gia An"
+                  className="absolute inset-0 w-full h-full object-cover pointer-events-none"
+                />
+
+                {/* Top Clipped Layer: Before (Empty Raw Living Room) */}
+                <div
+                  className="absolute inset-0 pointer-events-none"
+                  style={{
+                    clipPath: `inset(0 ${100 - splitPercent}% 0 0)`,
+                  }}
+                >
+                  <SafeImage
+                    src={ASSETS.beforeRawLiving}
+                    alt="Hiện trạng phòng khách trống trước khi bố trí nội thất"
+                    className="w-full h-full object-cover"
+                  />
+                </div>
+
+                {/* Corner labels */}
+                <span className="absolute top-3 left-3 z-10 px-2.5 py-1 rounded-md bg-[#0E1E16]/80 backdrop-blur-xs text-[11px] font-medium text-white/95 pointer-events-none">
+                  Hiện trạng thô
+                </span>
+                <span className="absolute top-3 right-3 z-10 px-2.5 py-1 rounded-md bg-[#B88A44]/92 text-[11px] font-semibold text-[#0E1B14] pointer-events-none">
+                  Phối cảnh 3D Óc Chó
+                </span>
+
+                {/* Vertical Brass Divider + Circular Handle */}
+                <div
+                  aria-hidden="true"
+                  style={{ left: `${splitPercent}%` }}
+                  className="absolute inset-y-0 w-[2px] -translate-x-1/2 bg-[#E3C184] shadow-[0_0_12px_rgba(0,0,0,0.65)] pointer-events-none z-20"
+                >
+                  <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-[#FAF9F6] text-[#143326] border-2 border-[#B88A44] shadow-xl flex items-center justify-center">
+                    <MoveHorizontal className="w-4 h-4" />
+                  </div>
+                </div>
+              </div>
+
+              {/* Accessible Range Slider synced with pointer drag */}
+              <div className="mt-2.5 flex items-center gap-3">
+                <label
+                  htmlFor="before-after-range"
+                  className="text-[11.5px] text-white/70 whitespace-nowrap"
+                >
+                  Kéo so sánh:
+                </label>
+                <input
+                  id="before-after-range"
+                  type="range"
+                  min={8}
+                  max={92}
+                  value={splitPercent}
+                  onChange={(e) => setSplitPercent(Number(e.target.value))}
+                  aria-label="Điều chỉnh tỷ lệ so sánh phòng trống và phối cảnh 3D"
+                  className="w-full accent-[#D9AD62] h-1.5 rounded-lg cursor-pointer"
+                />
+              </div>
+            </Reveal>
+
+            <GoldHairline className="mb-6 opacity-70" />
+
+            <StaggerGroup stagger={0.1} className="relative space-y-3.5">
               {STEPS.map((step) => (
                 <StaggerItem key={step.num}>
                   <motion.div
                     whileHover={prefersReduced ? undefined : { x: 4 }}
                     transition={{ duration: 0.2, ease: EASE_ARCHITECTURAL }}
-                    className="flex items-start gap-4 rounded-2xl bg-white/[0.04] hover:bg-white/[0.07] border border-white/12 hover:border-[#B88A44]/45 p-4 sm:p-5 transition-colors duration-200"
+                    className="flex items-start gap-4 rounded-2xl bg-white/[0.04] hover:bg-white/[0.07] border border-white/12 hover:border-[#B88A44]/45 p-4 transition-colors duration-200"
                   >
                     <span className="w-8 h-8 rounded-full bg-[#B88A44] text-[#0D1C15] text-sm font-bold flex items-center justify-center shrink-0 mt-0.5 tabular-nums shadow-sm">
                       {step.num}

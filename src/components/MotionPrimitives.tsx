@@ -222,3 +222,70 @@ export function ScrollProgressBar() {
     />
   );
 }
+
+interface EditorialTextRevealProps {
+  children: ReactNode;
+  delay?: number;
+  className?: string;
+}
+
+/**
+ * Editorial line-mask reveal: headline rises cleanly out of an overflow-hidden mask.
+ */
+export function EditorialTextReveal({
+  children,
+  delay = 0,
+  className,
+}: EditorialTextRevealProps) {
+  const prefersReduced = useReducedMotion();
+
+  if (prefersReduced) {
+    return <div className={className}>{children}</div>;
+  }
+
+  return (
+    <div className={`overflow-hidden ${className ?? ''}`}>
+      <motion.div
+        initial={{ y: '100%', opacity: 0.15 }}
+        whileInView={{ y: '0%', opacity: 1 }}
+        viewport={VIEWPORT_ONCE}
+        transition={{ duration: 0.72, delay, ease: EASE_ARCHITECTURAL }}
+      >
+        {children}
+      </motion.div>
+    </div>
+  );
+}
+
+interface GoldHairlineProps {
+  className?: string;
+  delay?: number;
+}
+
+/**
+ * Self-drawing antique gold architectural hairline that traces left-to-right on scroll.
+ */
+export function GoldHairline({ className = '', delay = 0.08 }: GoldHairlineProps) {
+  const prefersReduced = useReducedMotion();
+
+  if (prefersReduced) {
+    return (
+      <div
+        aria-hidden="true"
+        className={`h-[1px] w-full bg-gradient-to-r from-[#B88A44]/70 via-[#B88A44]/30 to-transparent ${className}`}
+      />
+    );
+  }
+
+  return (
+    <motion.div
+      aria-hidden="true"
+      initial={{ scaleX: 0, opacity: 0.4 }}
+      whileInView={{ scaleX: 1, opacity: 1 }}
+      viewport={VIEWPORT_ONCE}
+      transition={{ duration: 0.85, delay, ease: EASE_ARCHITECTURAL }}
+      className={`h-[1px] w-full origin-left bg-gradient-to-r from-[#B88A44]/75 via-[#B88A44]/35 to-transparent ${className}`}
+    />
+  );
+}
+

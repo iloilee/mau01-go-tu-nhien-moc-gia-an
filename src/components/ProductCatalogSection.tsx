@@ -1,11 +1,13 @@
 import { useState } from 'react';
-import { ArrowRight, Search, SlidersHorizontal } from 'lucide-react';
+import { ArrowRight, Check, Scale, Search, SlidersHorizontal } from 'lucide-react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import type { Product, SpaceCategory } from '../types/store';
 import { calculateConfiguredPrice, formatVnd } from '../utils/storeLogic';
 import { SafeImage } from './SafeImage';
 import {
   EASE_ARCHITECTURAL,
+  EditorialTextReveal,
+  GoldHairline,
   Reveal,
   SPRING_TAB,
 } from './MotionPrimitives';
@@ -15,10 +17,12 @@ interface ProductCatalogSectionProps {
   activeCategory: SpaceCategory;
   searchQuery: string;
   sortBy: 'featured' | 'price-asc' | 'price-desc';
+  compareIds: string[];
   onCategoryChange: (category: SpaceCategory) => void;
   onSearchChange: (value: string) => void;
   onSortChange: (value: 'featured' | 'price-asc' | 'price-desc') => void;
   onSelectProduct: (product: Product, initialWoodId?: string) => void;
+  onToggleCompare: (productId: string) => void;
 }
 
 const FILTER_TABS: { id: SpaceCategory; label: string }[] = [
@@ -34,10 +38,12 @@ export function ProductCatalogSection({
   activeCategory,
   searchQuery,
   sortBy,
+  compareIds,
   onCategoryChange,
   onSearchChange,
   onSortChange,
   onSelectProduct,
+  onToggleCompare,
 }: ProductCatalogSectionProps) {
   const prefersReduced = useReducedMotion();
   const [cardWoodMap, setCardWoodMap] = useState<Record<string, string>>({});
@@ -50,27 +56,32 @@ export function ProductCatalogSection({
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Section header */}
-        <Reveal className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-8">
-          <div>
-            <p className="text-xs font-semibold tracking-[0.12em] uppercase text-[#8A6123] mb-2">
-              ★ Được gia chủ &amp; kiến trúc sư tin chọn
-            </p>
-            <h2
-              id="catalog-heading"
-              className="font-serif text-3xl sm:text-4xl font-bold text-[#14201A] tracking-tight"
-            >
-              Sản Phẩm Bán Chạy Nhất
-            </h2>
-            <p className="text-[15px] text-[#565D58] mt-2 max-w-2xl">
-              Giá niêm yết công khai minh bạch theo kích thước chuẩn Lỗ Ban và dòng
-              gỗ tự nhiên nhập khẩu, nhận đặt đóng may đo riêng tại xưởng.
-            </p>
-          </div>
+        <Reveal className="mb-8">
+          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+            <div>
+              <p className="text-xs font-semibold tracking-[0.12em] uppercase text-[#8A6123] mb-2">
+                ★ Được gia chủ &amp; kiến trúc sư tin chọn
+              </p>
+              <EditorialTextReveal>
+                <h2
+                  id="catalog-heading"
+                  className="font-serif text-3xl sm:text-4xl font-bold text-[#14201A] tracking-tight"
+                >
+                  Sản Phẩm Bán Chạy Nhất
+                </h2>
+              </EditorialTextReveal>
+              <p className="text-[15px] text-[#565D58] mt-2 max-w-2xl">
+                Giá niêm yết công khai minh bạch theo kích thước chuẩn Lỗ Ban và dòng
+                gỗ tự nhiên nhập khẩu, nhận đặt đóng may đo riêng tại xưởng.
+              </p>
+            </div>
 
-          <div className="text-sm text-[#565D58] tabular-nums">
-            Hiển thị{' '}
-            <strong className="text-[#143326]">{products.length}</strong> mẫu thiết kế
+            <div className="text-sm text-[#565D58] tabular-nums">
+              Hiển thị{' '}
+              <strong className="text-[#143326]">{products.length}</strong> mẫu thiết kế
+            </div>
           </div>
+          <GoldHairline className="mt-5" />
         </Reveal>
 
         {/* Interactive filter bar: gliding segmented tabs + search + sort */}
@@ -196,6 +207,9 @@ export function ProductCatalogSection({
                   product.discountPercent
                 );
 
+                const isCompared = compareIds.includes(product.id);
+                const compareFull = !isCompared && compareIds.length >= 3;
+
                 return (
                   <motion.article
                     key={product.id}
@@ -238,7 +252,7 @@ export function ProductCatalogSection({
                     {/* Card content with consistent field order */}
                     <div className="p-5 flex-1 flex flex-col">
                       <div className="flex items-center justify-between gap-2 text-xs text-[#616964] mb-2">
-                        <span>
+                        <span className="truncate">
                           Mã:{' '}
                           <strong className="text-[#14201A] font-semibold">
                             {product.sku}
@@ -246,7 +260,32 @@ export function ProductCatalogSection({
                           <span aria-hidden="true" className="mx-1.5">·</span>
                           <span>{product.categoryLabel}</span>
                         </span>
-                        <span className="truncate">{product.craftLabel}</span>
+                        <button
+                          type="button"
+                          onClick={() => onToggleCompare(product.id)}
+                          disabled={compareFull}
+                          aria-pressed={isCompared}
+                          data-testid={`compare-toggle-${product.id}`}
+                          title={
+                            compareFull
+                              ? 'Chỉ so sánh tối đa 3 mẫu cùng lúc'
+                              : isCompared
+                                ? 'Bỏ khỏi danh sách so sánh'
+                                : 'Thêm vào so sánh thông số'
+                          }
+                          className={`inline-flex items-center gap-1 text-[11.5px] font-semibold whitespace-nowrap shrink-0 transition-colors cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed ${
+                            isCompared
+                              ? 'text-[#143326]'
+                              : 'text-[#6B736E] hover:text-[#8A6123]'
+                          }`}
+                        >
+                          {isCompared ? (
+                            <Check className="w-3.5 h-3.5 text-[#8A6123]" aria-hidden="true" />
+                          ) : (
+                            <Scale className="w-3.5 h-3.5" aria-hidden="true" />
+                          )}
+                          <span>{isCompared ? 'Đã chọn so sánh' : 'So sánh'}</span>
+                        </button>
                       </div>
 
                       <h3 className="font-serif text-[19px] leading-snug font-bold text-[#14201A] mb-3.5 line-clamp-2">

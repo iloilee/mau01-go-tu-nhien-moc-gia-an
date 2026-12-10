@@ -7,6 +7,8 @@ import type {
 
 export const ASSETS = {
   heroLiving: './src/assets/images/hero_walnut_living_room_1796855432690.jpg',
+  beforeRawLiving: './src/assets/images/before_raw_living_room_1796906444838.jpg',
+  macroJoinery: './src/assets/images/macro_walnut_joinery_1796906449979.jpg',
   sofa: './src/assets/images/product_walnut_sofa_1796855431997.jpg',
   dining: './src/assets/images/product_dining_table_1796855432756.jpg',
   bed: './src/assets/images/product_walnut_bed_1796855432708.jpg',
@@ -410,10 +412,13 @@ export interface WoodAtelierProfile {
   origin: string;
   swatchHex: string;
   grainGradient: string;
+  eveningGrainGradient: string;
   moisture: string;
   hardness: string;
   finish: string;
   character: string;
+  daylightNote: string;
+  eveningNote: string;
 }
 
 export const WOOD_ATELIER_PROFILES: WoodAtelierProfile[] = [
@@ -425,11 +430,17 @@ export const WOOD_ATELIER_PROFILES: WoodAtelierProfile[] = [
     swatchHex: '#4E3524',
     grainGradient:
       'linear-gradient(125deg, #3A2518 0%, #5C3E2A 32%, #472E1E 58%, #6D4B35 82%, #3A2518 100%)',
+    eveningGrainGradient:
+      'linear-gradient(125deg, #2D190C 0%, #6B401F 34%, #4D2B13 60%, #86552D 84%, #2B170B 100%)',
     moisture: '10 – 12%',
     hardness: '1.010 lbf',
     finish: '6 lớp dầu thực vật Rubio',
     character:
       'Sắc nâu socola trầm sang trọng cùng vân cuộn sóng tự nhiên mềm mại, càng sử dụng lâu càng lên nước bóng ấm.',
+    daylightNote:
+      'Dưới ánh sáng tự nhiên 5500K: lộ rõ tương phản giữa dải vân socola trầm và nền gỗ nâu khói thanh thoát.',
+    eveningNote:
+      'Dưới đèn vàng ấm 3000K: bề mặt lau dầu hắt ánh hổ phách mượt mà, tạo chiều sâu tĩnh tại cho phòng khách tối.',
   },
   {
     id: 'soi-my',
@@ -439,11 +450,17 @@ export const WOOD_ATELIER_PROFILES: WoodAtelierProfile[] = [
     swatchHex: '#B6956B',
     grainGradient:
       'linear-gradient(125deg, #9C7D55 0%, #C6A87E 35%, #AE8D62 62%, #D4BA93 85%, #9C7D55 100%)',
+    eveningGrainGradient:
+      'linear-gradient(125deg, #8F6736 0%, #CCA162 35%, #A97C44 62%, #E1BA7A 85%, #875F30 100%)',
     moisture: '10 – 12%',
     hardness: '1.360 lbf',
     finish: 'Lau dầu mờ giữ nguyên thớ sáng',
     character:
       'Tông vàng cát thanh lịch, tia gỗ thẳng mịn tạo cảm giác thoáng rộng, đặc biệt ăn ý với căn hộ hiện đại và đá sáng.',
+    daylightNote:
+      'Dưới ánh sáng tự nhiên 5500K: giữ sắc be cát tinh khôi, phản xạ ánh sáng tốt giúp căn hộ chung cư rộng mắt hơn.',
+    eveningNote:
+      'Dưới đèn vàng ấm 3000K: chuyển sang tông mật ong ấm áp, hòa quyện hoàn hảo cùng rèm lanh và ánh đèn hắt trần.',
   },
   {
     id: 'go-do',
@@ -453,11 +470,112 @@ export const WOOD_ATELIER_PROFILES: WoodAtelierProfile[] = [
     swatchHex: '#8C4327',
     grainGradient:
       'linear-gradient(125deg, #6E311B 0%, #9E4E2E 34%, #7E3A20 60%, #B35E3A 84%, #6E311B 100%)',
+    eveningGrainGradient:
+      'linear-gradient(125deg, #5F240F 0%, #A94B22 34%, #823415 60%, #C86736 84%, #57200D 100%)',
     moisture: '10 – 12%',
     hardness: '1.810 lbf',
     finish: 'Dầu bóng mờ bảo vệ vân sâu',
     character:
       'Thớ gỗ đanh chắc bậc nhất, sắc đỏ vàng ấm áp mang khí chất bề thế, chịu lực và kháng ẩm vượt trội nhiều thập kỷ.',
+    daylightNote:
+      'Dưới ánh sáng tự nhiên 5500K: nổi bật đường vân cuộn đanh sắc nét cùng sắc đỏ nâu sang trọng, đầy uy nghi.',
+    eveningNote:
+      'Dưới đèn vàng ấm 3000K: bừng lên ánh đồng đỏ quý phái, tôn lên vẻ bề thế cho biệt thự tân cổ điển & Indochine.',
   },
 ];
+
+export interface HeroHotspot {
+  id: string;
+  productId: string;
+  shortLabel: string;
+  detailTag: string;
+  xPercent: number;
+  yPercent: number;
+}
+
+export const HERO_HOTSPOTS: HeroHotspot[] = [
+  {
+    id: 'hs-sofa',
+    productId: 'mga-001',
+    shortLabel: 'Sofa Văng An Nhiên',
+    detailTag: 'Gỗ Óc Chó FAS · 255 cm',
+    xPercent: 32,
+    yPercent: 56,
+  },
+  {
+    id: 'hs-set',
+    productId: 'mga-005',
+    shortLabel: 'Bộ Phòng Khách Đông Dương',
+    detailTag: 'Bàn trà nguyên tấm & 2 ghế đơn',
+    xPercent: 56,
+    yPercent: 66,
+  },
+  {
+    id: 'hs-console',
+    productId: 'mga-004',
+    shortLabel: 'Tủ Console Nan Sọc',
+    detailTag: 'Tay nắm đồng thau · 197 cm',
+    xPercent: 78,
+    yPercent: 48,
+  },
+];
+
+export interface CraftStage {
+  step: string;
+  title: string;
+  subtitle: string;
+  description: string;
+  metricLabel: string;
+  metricValue: string;
+  image: string;
+  imageAlt: string;
+}
+
+export const CRAFT_STAGES: CraftStage[] = [
+  {
+    step: '01',
+    title: 'Tuyển chọn phôi gỗ FAS nguyên kiện',
+    subtitle: 'Loại bỏ hoàn toàn gỗ rác & mắt chết',
+    description:
+      'Mỗi lô gỗ Óc Chó Bắc Mỹ, Sồi Trắng và Gõ Đỏ Pachy nhập khẩu đều được thợ cả kiểm tra từng thanh, ghép đồng vân và ký xác nhận trực tiếp cùng gia chủ trước khi xẻ phôi.',
+    metricLabel: 'Tỷ lệ tuyển lọc phôi',
+    metricValue: 'Top 15% hạng FAS',
+    image: ASSETS.workshop,
+    imageAlt: 'Nghệ nhân Mộc Gia An tuyển chọn và bào tay phôi gỗ Óc Chó FAS tại xưởng',
+  },
+  {
+    step: '02',
+    title: 'Tẩm sấy hơi cân bằng độ ẩm 10 – 12%',
+    subtitle: 'Thích nghi trọn vẹn khí hậu 4 mùa Việt Nam',
+    description:
+      'Phôi gỗ trải qua chu kỳ sấy hơi chậm và hồi ẩm tự nhiên suốt 21 ngày để đạt ngưỡng 10–12%, triệt tiêu ứng suất nội giúp mặt bàn nguyên tấm phẳng phiu suốt mùa nồm ẩm.',
+    metricLabel: 'Độ ẩm chuẩn xuất xưởng',
+    metricValue: '10 – 12% RH',
+    image: ASSETS.dining,
+    imageAlt: 'Mặt bàn ăn gỗ Óc Chó nguyên tấm dày 5cm đã qua sấy hơi cân bằng độ ẩm',
+  },
+  {
+    step: '03',
+    title: 'Ghép mộng âm dương & chốt gỗ thủ công',
+    subtitle: 'Kết cấu chịu lực bền bỉ không lộ đinh vít',
+    description:
+      'Thay vì bắn đinh công nghiệp dễ lỏng lẻo sau vài năm, nghệ nhân đục mộng đuôi én, mộng thắt âm dương chuẩn xác từng milimet — càng sử dụng lâu khung gỗ càng khít chắc.',
+    metricLabel: 'Dung sai khớp mộng',
+    metricValue: '± 0.2 mm thủ công',
+    image: ASSETS.macroJoinery,
+    imageAlt: 'Cận cảnh khớp mộng âm dương gỗ Óc Chó Bắc Mỹ chế tác thủ công tinh xảo',
+  },
+  {
+    step: '04',
+    title: 'Chà nhám mịn & lau 6 lớp dầu thực vật',
+    subtitle: 'An toàn trẻ nhỏ · Chạm vào thấy rõ thớ gỗ thật',
+    description:
+      'Bề mặt gỗ được đánh nhám tăng dần tới P400 và lau tay 6 lớp dầu thực vật Rubio Monocoat (Bỉ) không mùi VOC, giữ trọn vân gỗ thở tự nhiên và dễ dàng bảo dưỡng tại nhà.',
+    metricLabel: 'Bảo hành kết cấu gỗ',
+    metricValue: '15 năm toàn quốc',
+    image: ASSETS.sofa,
+    imageAlt: 'Bề mặt tay vịn sofa gỗ Óc Chó lau 6 lớp dầu thực vật mịn ấm',
+  },
+];
+
 
