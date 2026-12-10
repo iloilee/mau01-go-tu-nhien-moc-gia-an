@@ -402,3 +402,62 @@ export const JOURNAL_ARTICLES: JournalArticle[] = [
     ],
   },
 ];
+
+export interface WoodAtelierProfile {
+  id: string;
+  name: string;
+  shortName: string;
+  origin: string;
+  swatchHex: string;
+  grainGradient: string;
+  moisture: string;
+  hardness: string;
+  finish: string;
+  character: string;
+}
+
+export const WOOD_ATELIER_PROFILES: WoodAtelierProfile[] = [
+  {
+    id: 'oc-cho',
+    name: 'Gỗ Óc Chó Bắc Mỹ (FAS)',
+    shortName: 'Óc Chó Bắc Mỹ',
+    origin: 'Nhập khẩu Hoa Kỳ · Hạng tuyển chọn FAS',
+    swatchHex: '#4E3524',
+    grainGradient:
+      'linear-gradient(125deg, #3A2518 0%, #5C3E2A 32%, #472E1E 58%, #6D4B35 82%, #3A2518 100%)',
+    moisture: '10 – 12%',
+    hardness: '1.010 lbf',
+    finish: '6 lớp dầu thực vật Rubio',
+    character:
+      'Sắc nâu socola trầm sang trọng cùng vân cuộn sóng tự nhiên mềm mại, càng sử dụng lâu càng lên nước bóng ấm.',
+  },
+  {
+    id: 'soi-my',
+    name: 'Gỗ Sồi Trắng Bắc Mỹ',
+    shortName: 'Sồi Trắng Mỹ',
+    origin: 'Nhập khẩu Bắc Mỹ · Xẻ sấy hơi tiêu chuẩn',
+    swatchHex: '#B6956B',
+    grainGradient:
+      'linear-gradient(125deg, #9C7D55 0%, #C6A87E 35%, #AE8D62 62%, #D4BA93 85%, #9C7D55 100%)',
+    moisture: '10 – 12%',
+    hardness: '1.360 lbf',
+    finish: 'Lau dầu mờ giữ nguyên thớ sáng',
+    character:
+      'Tông vàng cát thanh lịch, tia gỗ thẳng mịn tạo cảm giác thoáng rộng, đặc biệt ăn ý với căn hộ hiện đại và đá sáng.',
+  },
+  {
+    id: 'go-do',
+    name: 'Gỗ Gõ Đỏ Pachy Nam Phi',
+    shortName: 'Gõ Đỏ Pachy',
+    origin: 'Nam Phi · Tuyển chọn phôi nguyên khối',
+    swatchHex: '#8C4327',
+    grainGradient:
+      'linear-gradient(125deg, #6E311B 0%, #9E4E2E 34%, #7E3A20 60%, #B35E3A 84%, #6E311B 100%)',
+    moisture: '10 – 12%',
+    hardness: '1.810 lbf',
+    finish: 'Dầu bóng mờ bảo vệ vân sâu',
+    character:
+      'Thớ gỗ đanh chắc bậc nhất, sắc đỏ vàng ấm áp mang khí chất bề thế, chịu lực và kháng ẩm vượt trội nhiều thập kỷ.',
+  },
+];
+

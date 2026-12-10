@@ -1,7 +1,14 @@
-import { Search, SlidersHorizontal } from 'lucide-react';
+import { useState } from 'react';
+import { ArrowRight, Search, SlidersHorizontal } from 'lucide-react';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import type { Product, SpaceCategory } from '../types/store';
 import { calculateConfiguredPrice, formatVnd } from '../utils/storeLogic';
 import { SafeImage } from './SafeImage';
+import {
+  EASE_ARCHITECTURAL,
+  Reveal,
+  SPRING_TAB,
+} from './MotionPrimitives';
 
 interface ProductCatalogSectionProps {
   products: Product[];
@@ -11,7 +18,7 @@ interface ProductCatalogSectionProps {
   onCategoryChange: (category: SpaceCategory) => void;
   onSearchChange: (value: string) => void;
   onSortChange: (value: 'featured' | 'price-asc' | 'price-desc') => void;
-  onSelectProduct: (product: Product) => void;
+  onSelectProduct: (product: Product, initialWoodId?: string) => void;
 }
 
 const FILTER_TABS: { id: SpaceCategory; label: string }[] = [
@@ -32,6 +39,9 @@ export function ProductCatalogSection({
   onSortChange,
   onSelectProduct,
 }: ProductCatalogSectionProps) {
+  const prefersReduced = useReducedMotion();
+  const [cardWoodMap, setCardWoodMap] = useState<Record<string, string>>({});
+
   return (
     <section
       id="san-pham"
@@ -40,7 +50,7 @@ export function ProductCatalogSection({
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Section header */}
-        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-8">
+        <Reveal className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-8">
           <div>
             <p className="text-xs font-semibold tracking-[0.12em] uppercase text-[#8A6123] mb-2">
               ★ Được gia chủ &amp; kiến trúc sư tin chọn
@@ -58,11 +68,12 @@ export function ProductCatalogSection({
           </div>
 
           <div className="text-sm text-[#565D58] tabular-nums">
-            Hiển thị <strong className="text-[#143326]">{products.length}</strong> mẫu thiết kế
+            Hiển thị{' '}
+            <strong className="text-[#143326]">{products.length}</strong> mẫu thiết kế
           </div>
-        </div>
+        </Reveal>
 
-        {/* Interactive filter bar: segmented category tabs + search + sort */}
+        {/* Interactive filter bar: gliding segmented tabs + search + sort */}
         <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-4 mb-8 pb-5 border-b border-[#143326]/10">
           <div
             role="tablist"
@@ -78,13 +89,20 @@ export function ProductCatalogSection({
                   role="tab"
                   aria-selected={active}
                   onClick={() => onCategoryChange(tab.id)}
-                  className={`px-4 py-2 text-sm font-medium rounded-lg transition-colors duration-150 whitespace-nowrap cursor-pointer ${
+                  className={`relative px-4 py-2 text-sm font-medium rounded-lg transition-colors duration-200 whitespace-nowrap cursor-pointer ${
                     active
-                      ? 'bg-[#143326] text-[#FAF9F6] shadow-xs'
+                      ? 'text-[#FAF9F6]'
                       : 'text-[#3D4641] hover:text-[#143326]'
                   }`}
                 >
-                  {tab.label}
+                  {active && (
+                    <motion.span
+                      layoutId="catalog-active-tab"
+                      transition={SPRING_TAB}
+                      className="absolute inset-0 rounded-lg bg-[#143326] shadow-xs"
+                    />
+                  )}
+                  <span className="relative z-10">{tab.label}</span>
                 </button>
               );
             })}
@@ -105,7 +123,7 @@ export function ProductCatalogSection({
                 value={searchQuery}
                 onChange={(e) => onSearchChange(e.target.value)}
                 placeholder="Tìm tên mẫu, mã MGA..."
-                className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-white border border-[#143326]/15 text-sm text-[#1A1E1B] placeholder:text-[#7A827D] focus:border-[#143326]"
+                className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-white border border-[#143326]/15 text-sm text-[#1A1E1B] placeholder:text-[#7A827D] focus:border-[#143326] transition-colors"
               />
             </div>
 
@@ -123,7 +141,7 @@ export function ProductCatalogSection({
                 onChange={(e) =>
                   onSortChange(e.target.value as 'featured' | 'price-asc' | 'price-desc')
                 }
-                className="w-full sm:w-auto pl-9 pr-8 py-2.5 rounded-xl bg-white border border-[#143326]/15 text-sm text-[#1A1E1B] cursor-pointer"
+                className="w-full sm:w-auto pl-9 pr-8 py-2.5 rounded-xl bg-white border border-[#143326]/15 text-sm text-[#1A1E1B] cursor-pointer transition-colors hover:border-[#143326]/40"
               >
                 <option value="featured">Nổi bật nhất</option>
                 <option value="price-asc">Giá thấp đến cao</option>
@@ -133,9 +151,14 @@ export function ProductCatalogSection({
           </div>
         </div>
 
-        {/* Product Grid */}
+        {/* Product Grid with fluid reflow & live wood swatch preview */}
         {products.length === 0 ? (
-          <div className="rounded-2xl border border-[#143326]/10 bg-white p-12 text-center">
+          <motion.div
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.35, ease: EASE_ARCHITECTURAL }}
+            className="rounded-2xl border border-[#143326]/10 bg-white p-12 text-center"
+          >
             <p className="font-serif text-xl font-semibold text-[#14201A] mb-2">
               Không tìm thấy mẫu nội thất phù hợp
             </p>
@@ -152,89 +175,169 @@ export function ProductCatalogSection({
             >
               Xem toàn bộ bộ sưu tập
             </button>
-          </div>
+          </motion.div>
         ) : (
-          <div
+          <motion.div
+            layout={!prefersReduced}
             data-testid="product-grid"
             className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-7"
           >
-            {products.map((product) => {
-              const pricing = calculateConfiguredPrice(
-                product.basePrice,
-                1,
-                0,
-                product.discountPercent
-              );
-              return (
-                <article
-                  key={product.id}
-                  className="group bg-white rounded-2xl border border-[#143326]/10 overflow-hidden flex flex-col transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md"
-                >
-                  {/* Uniform 4:3 Image Frame */}
-                  <button
-                    type="button"
-                    onClick={() => onSelectProduct(product)}
-                    aria-label={`Xem chi tiết và chọn kích thước ${product.name}`}
-                    className="relative aspect-[4/3] w-full overflow-hidden bg-[#F1ECE2] block text-left cursor-pointer"
+            <AnimatePresence mode="popLayout">
+              {products.map((product, index) => {
+                const selectedWoodId =
+                  cardWoodMap[product.id] ?? product.woods[0]?.id ?? '';
+                const selectedWood =
+                  product.woods.find((w) => w.id === selectedWoodId) ??
+                  product.woods[0];
+                const pricing = calculateConfiguredPrice(
+                  product.basePrice,
+                  1,
+                  selectedWood?.surcharge ?? 0,
+                  product.discountPercent
+                );
+
+                return (
+                  <motion.article
+                    key={product.id}
+                    layout={!prefersReduced}
+                    initial={prefersReduced ? false : { opacity: 0, y: 20 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={prefersReduced ? { opacity: 0 } : { opacity: 0, scale: 0.96 }}
+                    transition={{
+                      duration: 0.45,
+                      delay: Math.min(index * 0.05, 0.2),
+                      ease: EASE_ARCHITECTURAL,
+                    }}
+                    whileHover={prefersReduced ? undefined : { y: -4 }}
+                    className="group bg-white rounded-2xl border border-[#143326]/10 hover:border-[#B88A44]/50 overflow-hidden flex flex-col transition-shadow duration-300 hover:shadow-[0_20px_40px_-24px_rgba(20,51,38,0.28)]"
                   >
-                    <SafeImage
-                      src={product.image}
-                      alt={product.imageAlt}
-                      fallbackTitle={product.name}
-                      className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
-                    />
-                  </button>
-
-                  {/* Card content with consistent field order */}
-                  <div className="p-5 flex-1 flex flex-col">
-                    <div className="flex items-center justify-between gap-2 text-xs text-[#616964] mb-2">
-                      <span>
-                        Mã: <strong className="text-[#14201A] font-semibold">{product.sku}</strong>
-                        <span aria-hidden="true" className="mx-1.5">·</span>
-                        <span> {product.categoryLabel}</span>
-                      </span>
-                      <span className="truncate">{product.craftLabel}</span>
-                    </div>
-
-                    <h3 className="font-serif text-[19px] leading-snug font-bold text-[#14201A] mb-4 line-clamp-2">
-                      <button
-                        type="button"
-                        onClick={() => onSelectProduct(product)}
-                        className="text-left hover:text-[#8A6123] transition-colors cursor-pointer"
+                    {/* Uniform 4:3 Image Frame with quiet hover reveal */}
+                    <button
+                      type="button"
+                      onClick={() => onSelectProduct(product, selectedWood?.id)}
+                      aria-label={`Xem chi tiết và chọn kích thước ${product.name}`}
+                      className="relative aspect-[4/3] w-full overflow-hidden bg-[#F1ECE2] block text-left cursor-pointer"
+                    >
+                      <SafeImage
+                        src={product.image}
+                        alt={product.imageAlt}
+                        fallbackTitle={product.name}
+                        className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.06]"
+                      />
+                      <div
+                        className="absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-[#0D1E16]/75 via-[#0D1E16]/25 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-end justify-between px-4 pb-3"
+                        aria-hidden="true"
                       >
-                        {product.name}
-                      </button>
-                    </h3>
+                        <span className="text-xs font-medium text-[#F6E4C0] translate-y-2 group-hover:translate-y-0 transition-transform duration-300">
+                          Tùy chỉnh kích thước Lỗ Ban &amp; gỗ
+                        </span>
+                        <ArrowRight className="w-3.5 h-3.5 text-[#F6E4C0] -translate-x-1 group-hover:translate-x-0 transition-transform duration-300" />
+                      </div>
+                    </button>
 
-                    <div className="mt-auto pt-4 border-t border-[#143326]/8 flex items-end justify-between gap-3">
-                      <div>
-                        <p className="text-xs text-[#6A726D] mb-0.5">
-                          Giá ưu đãi từ{' '}
-                          <span className="font-semibold text-[#9B2C2C]">
-                            -{product.discountPercent}%
-                          </span>
-                        </p>
-                        <p className="text-[19px] font-bold text-[#14201A] tabular-nums leading-tight">
-                          {formatVnd(pricing.finalPrice)}
-                        </p>
-                        <p className="text-xs text-[#7E8680] line-through tabular-nums mt-0.5">
-                          {formatVnd(pricing.originalPrice)}
-                        </p>
+                    {/* Card content with consistent field order */}
+                    <div className="p-5 flex-1 flex flex-col">
+                      <div className="flex items-center justify-between gap-2 text-xs text-[#616964] mb-2">
+                        <span>
+                          Mã:{' '}
+                          <strong className="text-[#14201A] font-semibold">
+                            {product.sku}
+                          </strong>
+                          <span aria-hidden="true" className="mx-1.5">·</span>
+                          <span>{product.categoryLabel}</span>
+                        </span>
+                        <span className="truncate">{product.craftLabel}</span>
                       </div>
 
-                      <button
-                        type="button"
-                        onClick={() => onSelectProduct(product)}
-                        className="px-4 py-2.5 rounded-full bg-[#143326] text-[#FAF9F6] text-xs font-semibold hover:bg-[#1E4A38] transition-colors duration-150 whitespace-nowrap shrink-0 cursor-pointer"
-                      >
-                        Chọn cỡ &amp; Gỗ
-                      </button>
+                      <h3 className="font-serif text-[19px] leading-snug font-bold text-[#14201A] mb-3.5 line-clamp-2">
+                        <button
+                          type="button"
+                          onClick={() => onSelectProduct(product, selectedWood?.id)}
+                          className="text-left hover:text-[#8A6123] transition-colors cursor-pointer"
+                        >
+                          {product.name}
+                        </button>
+                      </h3>
+
+                      {/* Interactive inline wood swatch preview */}
+                      <div className="flex items-center justify-between gap-2 mb-4">
+                        <div
+                          className="flex items-center gap-2"
+                          role="group"
+                          aria-label={`Chọn nhanh chất liệu gỗ cho ${product.name}`}
+                        >
+                          {product.woods.map((wood) => {
+                            const activeWood = wood.id === selectedWood?.id;
+                            return (
+                              <button
+                                key={wood.id}
+                                type="button"
+                                onClick={() =>
+                                  setCardWoodMap((prev) => ({
+                                    ...prev,
+                                    [product.id]: wood.id,
+                                  }))
+                                }
+                                title={wood.name}
+                                aria-label={`Xem giá ${wood.name} cho ${product.sku}`}
+                                aria-pressed={activeWood}
+                                className={`w-6 h-6 rounded-full border transition-transform duration-150 flex items-center justify-center cursor-pointer ${
+                                  activeWood
+                                    ? 'border-[#143326] ring-2 ring-[#B88A44]/60 scale-110'
+                                    : 'border-black/15 hover:scale-105'
+                                }`}
+                              >
+                                <span
+                                  className="w-4 h-4 rounded-full block"
+                                  style={{ backgroundColor: wood.swatchHex }}
+                                  aria-hidden="true"
+                                />
+                              </button>
+                            );
+                          })}
+                        </div>
+                        <span className="text-[11.5px] text-[#616964] truncate">
+                          {selectedWood?.name.replace(' (Loại 1)', '')}
+                        </span>
+                      </div>
+
+                      <div className="mt-auto pt-4 border-t border-[#143326]/8 flex items-end justify-between gap-3">
+                        <div>
+                          <p className="text-xs text-[#6A726D] mb-0.5">
+                            Giá ưu đãi từ{' '}
+                            <span className="font-semibold text-[#9B2C2C]">
+                              -{product.discountPercent}%
+                            </span>
+                          </p>
+                          <motion.p
+                            key={`${product.id}-${pricing.finalPrice}`}
+                            initial={prefersReduced ? false : { opacity: 0.45, y: 4 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            transition={{ duration: 0.24, ease: EASE_ARCHITECTURAL }}
+                            className="text-[19px] font-bold text-[#14201A] tabular-nums leading-tight"
+                          >
+                            {formatVnd(pricing.finalPrice)}
+                          </motion.p>
+                          <p className="text-xs text-[#7E8680] line-through tabular-nums mt-0.5">
+                            {formatVnd(pricing.originalPrice)}
+                          </p>
+                        </div>
+
+                        <motion.button
+                          type="button"
+                          whileTap={prefersReduced ? undefined : { scale: 0.96 }}
+                          onClick={() => onSelectProduct(product, selectedWood?.id)}
+                          className="cta-sheen px-4 py-2.5 rounded-full bg-[#143326] text-[#FAF9F6] text-xs font-semibold hover:bg-[#1E4A38] transition-colors duration-200 whitespace-nowrap shrink-0 cursor-pointer"
+                        >
+                          Chọn cỡ &amp; Gỗ
+                        </motion.button>
+                      </div>
                     </div>
-                  </div>
-                </article>
-              );
-            })}
-          </div>
+                  </motion.article>
+                );
+              })}
+            </AnimatePresence>
+          </motion.div>
         )}
       </div>
     </section>

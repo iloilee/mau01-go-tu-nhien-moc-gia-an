@@ -6,6 +6,7 @@ import {
   filterProducts,
   formatVnd,
   lookupNguHanh,
+  resolveActiveSection,
   validateConsultationForm,
   validateVietnamesePhone,
 } from './storeLogic';
@@ -111,3 +112,20 @@ test('lookupNguHanh returns accurate Can-Chi and Element for valid birth years',
 
   assert.equal(lookupNguHanh(1800), null);
 });
+
+test('resolveActiveSection selects the correct section as scrollY advances', () => {
+  const sections = [
+    { id: 'hero', top: 0 },
+    { id: 'san-pham', top: 680 },
+    { id: 'tu-van-3d', top: 1800 },
+    { id: 'cong-trinh', top: 2650 },
+    { id: 'cam-nang', top: 3500 },
+  ];
+
+  assert.equal(resolveActiveSection(sections, 0), 'hero');
+  assert.equal(resolveActiveSection(sections, 550), 'san-pham');
+  assert.equal(resolveActiveSection(sections, 1700), 'tu-van-3d');
+  assert.equal(resolveActiveSection(sections, 3400), 'cam-nang');
+  assert.equal(resolveActiveSection([], 100), 'hero');
+});
+

@@ -1,4 +1,5 @@
 import type { SpaceCategory } from '../types/store';
+import { Reveal } from './MotionPrimitives';
 
 interface FooterProps {
   onSelectCategory: (category: SpaceCategory) => void;
@@ -14,33 +15,35 @@ export function Footer({
   return (
     <footer className="bg-[#0F241B] text-white pt-12 pb-10">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Top Consultation CTA Banner inside footer matching vantien.com */}
-        <div className="rounded-2xl bg-white/[0.06] border border-white/12 p-6 sm:p-8 flex flex-col lg:flex-row lg:items-center justify-between gap-6 mb-12">
-          <div>
-            <h3 className="font-serif text-2xl sm:text-[26px] font-bold text-white mb-1.5">
-              Cần kiến trúc sư tư vấn đo đạc &amp; phối cảnh 3D miễn phí?
-            </h3>
-            <p className="text-sm text-white/75 max-w-2xl">
-              Gửi ảnh phòng khách, phòng ăn hoặc năm sinh gia chủ — Mộc Gia An
-              gửi bản phối cảnh tỷ lệ chuẩn Lỗ Ban trong 15 phút.
-            </p>
+        {/* Top Consultation CTA Banner inside footer */}
+        <Reveal>
+          <div className="rounded-2xl bg-white/[0.06] border border-white/12 p-6 sm:p-8 flex flex-col lg:flex-row lg:items-center justify-between gap-6 mb-12">
+            <div>
+              <h3 className="font-serif text-2xl sm:text-[26px] font-bold text-white mb-1.5">
+                Cần kiến trúc sư tư vấn đo đạc &amp; phối cảnh 3D miễn phí?
+              </h3>
+              <p className="text-sm text-white/75 max-w-2xl">
+                Gửi ảnh phòng khách, phòng ăn hoặc năm sinh gia chủ — Mộc Gia An
+                gửi bản phối cảnh tỷ lệ chuẩn Lỗ Ban trong 15 phút.
+              </p>
+            </div>
+            <div className="flex flex-wrap items-center gap-3 shrink-0">
+              <a
+                href="tel:0982688996"
+                className="cta-sheen px-6 py-3 rounded-full bg-[#B88A44] text-[#0D1B14] text-sm font-semibold hover:bg-[#CDA059] transition-colors whitespace-nowrap"
+              >
+                Gọi 0982 688 996
+              </a>
+              <button
+                type="button"
+                onClick={() => onScrollToSection('tu-van-3d')}
+                className="px-6 py-3 rounded-full border border-white/25 bg-white/5 text-white text-sm font-medium hover:bg-white/15 transition-colors whitespace-nowrap cursor-pointer"
+              >
+                Gửi yêu cầu trực tuyến
+              </button>
+            </div>
           </div>
-          <div className="flex flex-wrap items-center gap-3 shrink-0">
-            <a
-              href="tel:0982688996"
-              className="px-6 py-3 rounded-full bg-[#B88A44] text-[#0D1B14] text-sm font-semibold hover:bg-[#CDA059] transition-colors whitespace-nowrap"
-            >
-              Gọi 0982 688 996
-            </a>
-            <button
-              type="button"
-              onClick={() => onScrollToSection('tu-van-3d')}
-              className="px-6 py-3 rounded-full border border-white/25 bg-white/5 text-white text-sm font-medium hover:bg-white/15 transition-colors whitespace-nowrap cursor-pointer"
-            >
-              Gửi yêu cầu trực tuyến
-            </button>
-          </div>
-        </div>
+        </Reveal>
 
         {/* 4-column structured footer links */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-8 pb-10 border-b border-white/12">
@@ -81,7 +84,7 @@ export function Footer({
                   <button
                     type="button"
                     onClick={() => onSelectCategory(item.id)}
-                    className="hover:text-[#E3C184] transition-colors cursor-pointer"
+                    className="hover:text-[#E3C184] hover:translate-x-1 transition-all duration-150 cursor-pointer inline-block"
                   >
                     › {item.label}
                   </button>
@@ -99,7 +102,7 @@ export function Footer({
                 <button
                   type="button"
                   onClick={onOpenAdvisor}
-                  className="hover:text-[#E3C184] transition-colors cursor-pointer"
+                  className="hover:text-[#E3C184] hover:translate-x-1 transition-all duration-150 cursor-pointer inline-block"
                 >
                   › Tra cứu Hợp Mệnh &amp; Thước Lỗ Ban
                 </button>
@@ -108,7 +111,7 @@ export function Footer({
                 <button
                   type="button"
                   onClick={() => onScrollToSection('tu-van-3d')}
-                  className="hover:text-[#E3C184] transition-colors cursor-pointer"
+                  className="hover:text-[#E3C184] hover:translate-x-1 transition-all duration-150 cursor-pointer inline-block"
                 >
                   › Phối cảnh 3D không gian miễn phí
                 </button>
@@ -117,7 +120,7 @@ export function Footer({
                 <button
                   type="button"
                   onClick={() => onScrollToSection('cong-trinh')}
-                  className="hover:text-[#E3C184] transition-colors cursor-pointer"
+                  className="hover:text-[#E3C184] hover:translate-x-1 transition-all duration-150 cursor-pointer inline-block"
                 >
                   › Công trình thực tế &amp; Đánh giá
                 </button>
@@ -126,7 +129,7 @@ export function Footer({
                 <button
                   type="button"
                   onClick={() => onScrollToSection('cam-nang')}
-                  className="hover:text-[#E3C184] transition-colors cursor-pointer"
+                  className="hover:text-[#E3C184] hover:translate-x-1 transition-all duration-150 cursor-pointer inline-block"
                 >
                   › Cẩm nang chọn gỗ &amp; bảo quản
                 </button>
@@ -156,7 +159,7 @@ export function Footer({
                 </span>
                 <a
                   href="mailto:lienhe@mocgiaan.vn"
-                  className="text-white/90 hover:text-[#E3C184]"
+                  className="text-white/90 hover:text-[#E3C184] transition-colors"
                 >
                   lienhe@mocgiaan.vn
                 </a>

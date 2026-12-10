@@ -198,3 +198,31 @@ export function lookupNguHanh(birthYear: number): NguHanhResult | null {
     ...details,
   };
 }
+
+export interface SectionOffset {
+  id: string;
+  top: number;
+}
+
+/**
+ * Pure scroll-spy resolver: returns the active section id whose top offset
+ * has passed the activation threshold (scrollY + offsetPx).
+ */
+export function resolveActiveSection(
+  sections: SectionOffset[],
+  scrollY: number,
+  offsetPx = 140
+): string {
+  if (sections.length === 0) return 'hero';
+  const cursor = scrollY + offsetPx;
+  let active = sections[0].id;
+  for (const section of sections) {
+    if (section.top <= cursor) {
+      active = section.id;
+    } else {
+      break;
+    }
+  }
+  return active;
+}
+

@@ -1,4 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
+import { ArrowUp } from 'lucide-react';
+import { AnimatePresence, MotionConfig, motion } from 'motion/react';
 import { PRODUCTS } from './data/catalog';
 import type {
   CartItem,
@@ -21,6 +23,7 @@ import { ProductConfigModal } from './components/ProductConfigModal';
 import { CartDrawer } from './components/CartDrawer';
 import { FengShuiAdvisorModal } from './components/FengShuiAdvisorModal';
 import { ArticleModal } from './components/ArticleModal';
+import { EASE_ARCHITECTURAL } from './components/MotionPrimitives';
 
 const CART_STORAGE_KEY = 'mocgiaan_quote_cart_v1';
 
@@ -32,11 +35,15 @@ export default function App() {
   );
 
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
+  const [selectedWoodId, setSelectedWoodId] = useState<string | undefined>(
+    undefined
+  );
   const [cartOpen, setCartOpen] = useState(false);
   const [advisorOpen, setAdvisorOpen] = useState(false);
   const [activeArticle, setActiveArticle] = useState<JournalArticle | null>(
     null
   );
+  const [showBackToTop, setShowBackToTop] = useState(false);
 
   const [cartItems, setCartItems] = useState<CartItem[]>(() => {
     try {
@@ -60,6 +67,14 @@ export default function App() {
     }
   }, [cartItems]);
 
+  useEffect(() => {
+    const onScroll = () => {
+      setShowBackToTop(window.scrollY > 620);
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
   const filteredProducts = useMemo(
     () =>
       filterProducts(PRODUCTS, {
@@ -82,6 +97,11 @@ export default function App() {
   const handleSelectSpace = (category: SpaceCategory) => {
     setActiveCategory(category);
     scrollToSection('san-pham');
+  };
+
+  const handleSelectProduct = (product: Product, woodId?: string) => {
+    setSelectedWoodId(woodId);
+    setSelectedProduct(product);
   };
 
   const handleAddToCart = (newItem: CartItem) => {
@@ -117,93 +137,119 @@ export default function App() {
 
   const handleOpenProductById = (productId: string) => {
     const found = PRODUCTS.find((p) => p.id === productId);
-    if (found) setSelectedProduct(found);
+    if (found) handleSelectProduct(found);
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#FAF9F6] text-[#1A1E1B]">
-      <Header
-        cartCount={cartTotals.totalItems}
-        onOpenCart={() => setCartOpen(true)}
-        onOpenAdvisor={() => setAdvisorOpen(true)}
-        onScrollToSection={scrollToSection}
-      />
-
-      <main className="flex-1">
-        <HeroSection
-          onExploreCatalog={() => scrollToSection('san-pham')}
-          onRequestConsultation={() => scrollToSection('tu-van-3d')}
+    <MotionConfig reducedMotion="user">
+      <div className="min-h-screen flex flex-col bg-[#FAF9F6] text-[#1A1E1B]">
+        <Header
+          cartCount={cartTotals.totalItems}
+          onOpenCart={() => setCartOpen(true)}
+          onOpenAdvisor={() => setAdvisorOpen(true)}
+          onScrollToSection={scrollToSection}
         />
 
-        <SpaceQuickBar
-          activeCategory={activeCategory}
+        <main className="flex-1">
+          <HeroSection
+            onExploreCatalog={() => scrollToSection('san-pham')}
+            onRequestConsultation={() => scrollToSection('tu-van-3d')}
+          />
+
+          <SpaceQuickBar
+            activeCategory={activeCategory}
+            onSelectCategory={handleSelectSpace}
+            onOpenAdvisor={() => setAdvisorOpen(true)}
+          />
+
+          <ProductCatalogSection
+            products={filteredProducts}
+            activeCategory={activeCategory}
+            searchQuery={searchQuery}
+            sortBy={sortBy}
+            onCategoryChange={setActiveCategory}
+            onSearchChange={setSearchQuery}
+            onSortChange={setSortBy}
+            onSelectProduct={handleSelectProduct}
+          />
+
+          <DualSpotlightSection
+            onOpenAdvisor={() => setAdvisorOpen(true)}
+            onScrollToConsult={() => scrollToSection('tu-van-3d')}
+          />
+
+          <ConsultationSection
+            submissions={consultations}
+            onSubmitSuccess={(sub) => setConsultations((prev) => [sub, ...prev])}
+          />
+
+          <ShowcaseAndGuaranteeSection
+            onOpenProductById={handleOpenProductById}
+            onExploreCatalog={() => scrollToSection('san-pham')}
+            onScrollToConsult={() => scrollToSection('tu-van-3d')}
+          />
+
+          <JournalSection onReadArticle={setActiveArticle} />
+        </main>
+
+        <Footer
           onSelectCategory={handleSelectSpace}
           onOpenAdvisor={() => setAdvisorOpen(true)}
+          onScrollToSection={scrollToSection}
         />
 
-        <ProductCatalogSection
-          products={filteredProducts}
-          activeCategory={activeCategory}
-          searchQuery={searchQuery}
-          sortBy={sortBy}
-          onCategoryChange={setActiveCategory}
-          onSearchChange={setSearchQuery}
-          onSortChange={setSortBy}
-          onSelectProduct={setSelectedProduct}
+        {/* Quiet Scroll-to-Top Floating Button */}
+        <AnimatePresence>
+          {showBackToTop && (
+            <motion.button
+              type="button"
+              initial={{ opacity: 0, y: 16, scale: 0.9 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: 12, scale: 0.9 }}
+              transition={{ duration: 0.25, ease: EASE_ARCHITECTURAL }}
+              whileHover={{ y: -2 }}
+              whileTap={{ scale: 0.94 }}
+              onClick={() => scrollToSection('hero')}
+              aria-label="Cuộn lên đầu trang"
+              className="fixed bottom-5 right-5 z-30 w-11 h-11 rounded-full bg-[#143326] text-[#E3C184] border border-[#B88A44]/50 shadow-lg flex items-center justify-center hover:bg-[#1D4735] transition-colors cursor-pointer"
+            >
+              <ArrowUp className="w-4 h-4" aria-hidden="true" />
+            </motion.button>
+          )}
+        </AnimatePresence>
+
+        {/* Interactive Modals & Drawers */}
+        <ProductConfigModal
+          product={selectedProduct}
+          initialWoodId={selectedWoodId}
+          onClose={() => {
+            setSelectedProduct(null);
+            setSelectedWoodId(undefined);
+          }}
+          onAddToCart={handleAddToCart}
         />
 
-        <DualSpotlightSection
-          onOpenAdvisor={() => setAdvisorOpen(true)}
-          onScrollToConsult={() => scrollToSection('tu-van-3d')}
+        <CartDrawer
+          open={cartOpen}
+          items={cartItems}
+          onClose={() => setCartOpen(false)}
+          onUpdateQty={handleUpdateCartQty}
+          onRemoveItem={handleRemoveCartItem}
+          onCheckoutComplete={() => setCartItems([])}
         />
 
-        <ConsultationSection
-          submissions={consultations}
-          onSubmitSuccess={(sub) => setConsultations((prev) => [sub, ...prev])}
+        <FengShuiAdvisorModal
+          open={advisorOpen}
+          onClose={() => setAdvisorOpen(false)}
+          onSelectProduct={(p) => handleSelectProduct(p)}
         />
 
-        <ShowcaseAndGuaranteeSection
-          onOpenProductById={handleOpenProductById}
-          onExploreCatalog={() => scrollToSection('san-pham')}
-          onScrollToConsult={() => scrollToSection('tu-van-3d')}
+        <ArticleModal
+          article={activeArticle}
+          onClose={() => setActiveArticle(null)}
+          onConsult={() => scrollToSection('tu-van-3d')}
         />
-
-        <JournalSection onReadArticle={setActiveArticle} />
-      </main>
-
-      <Footer
-        onSelectCategory={handleSelectSpace}
-        onOpenAdvisor={() => setAdvisorOpen(true)}
-        onScrollToSection={scrollToSection}
-      />
-
-      {/* Interactive Modals & Drawers */}
-      <ProductConfigModal
-        product={selectedProduct}
-        onClose={() => setSelectedProduct(null)}
-        onAddToCart={handleAddToCart}
-      />
-
-      <CartDrawer
-        open={cartOpen}
-        items={cartItems}
-        onClose={() => setCartOpen(false)}
-        onUpdateQty={handleUpdateCartQty}
-        onRemoveItem={handleRemoveCartItem}
-        onCheckoutComplete={() => setCartItems([])}
-      />
-
-      <FengShuiAdvisorModal
-        open={advisorOpen}
-        onClose={() => setAdvisorOpen(false)}
-        onSelectProduct={setSelectedProduct}
-      />
-
-      <ArticleModal
-        article={activeArticle}
-        onClose={() => setActiveArticle(null)}
-        onConsult={() => scrollToSection('tu-van-3d')}
-      />
-    </div>
+      </div>
+    </MotionConfig>
   );
 }
